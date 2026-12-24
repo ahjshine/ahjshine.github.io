@@ -1,0 +1,634 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shine Ahuja · Selected work</title><meta name="description" content="Shine Ahuja, computer science undergraduate building creative tools, games and desktop apps.">
+
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Instrument+Serif&display=swap">
+<style>
+/* Layout: full-viewport stage, no page scroll. Index = sparse 3D tile field;
+   project = centred 3D carousel, serif title bottom-left, meta bottom-right,
+   thumbnail strip bottom-centre, coloured accent bar along the bottom edge. */
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #f77fbe; }
+:root {
+  --paper: #0c0c10;
+  --ink: #faf8f4;
+  --mute: #b5b1be;
+  --rule: #36353a;
+  --accent: #f77fbe;
+  --display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --ui: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gl: max(16px, env(safe-area-inset-left, 0px));
+  --gr: max(16px, env(safe-area-inset-right, 0px));
+}
+html { box-sizing: border-box; height: 100%; }
+*, *::before, *::after { box-sizing: inherit; }
+html, body { height: 100%; overflow: hidden; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--ui); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+#pTitle:focus { outline: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+#app { position: relative; height: 100%; overflow: hidden; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); transition: --accent .9s ease; }
+
+/* top bar */
+.top { position: absolute; z-index: 30; left: 0; right: 0; top: 0; height: 52px; display: grid; grid-template-columns: 1fr auto 1fr; pointer-events: none; align-items: center; padding: 0 var(--gr) 0 var(--gl); }
+.top a, .top button { font: 500 10px/1 var(--ui); letter-spacing: .09em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
+.top a { pointer-events: auto; }
+.top .mark { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; }
+.top .mark svg { width: 18px; height: 18px; }
+.top .center { display: inline-flex; align-items: center; gap: 7px; color: var(--mute); }
+.top .center[aria-current="page"] { color: var(--ink); }
+.top nav { justify-self: end; display: flex; align-items: center; gap: 18px; }
+.top a.cta { background: var(--ink); color: var(--paper); padding: 9px 12px; display: inline-flex; gap: 6px; align-items: center; }
+.top a.cta:hover { background: #000; }
+.top a.link:hover, .top .center:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* index view */
+.view { position: absolute; inset: 0; }
+.field { position: absolute; inset: 0; perspective: 1400px; perspective-origin: 50% 50%; overflow: hidden; touch-action: none; }
+.stage { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.tile { position: absolute; left: 0; top: 0; display: block; will-change: transform; pointer-events: auto; }
+.tile .t-in { display: block; width: 100%; height: 100%; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+.tile:hover .t-in, .tile:focus-visible .t-in { transform: scale(1.07) translateZ(30px); }
+.tile svg { display: block; width: 100%; height: 100%; }
+.tile .t-cap { position: absolute; left: 0; top: 100%; margin-top: 8px; font: 500 9px/1 var(--ui); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; opacity: 0; transition: opacity .25s; }
+.tile:hover .t-cap, .tile:focus-visible .t-cap { opacity: 1; }
+.tagline { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(24ch, 70vw); margin: 0; text-align: center; font: 400 clamp(1.15rem, 1.6vw, 1.5rem)/1.12 var(--display); text-wrap: balance; pointer-events: none; z-index: 5; }
+.tagline small { display: block; margin-bottom: 12px; font: 500 9px/1 var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+
+/* project view */
+.back { position: absolute; z-index: 25; left: var(--gl); top: 58px; font: 500 10px/1 var(--ui); letter-spacing: .09em; text-transform: uppercase; display: inline-flex; gap: 6px; padding: 6px 0; }
+.back:hover { text-decoration: underline; text-underline-offset: 4px; }
+.deckwrap { position: absolute; left: 0; right: 0; top: 78px; bottom: 220px; perspective: 1700px; touch-action: pan-y; cursor: grab; }
+.deckwrap.drag { cursor: grabbing; }
+.deck { position: absolute; inset: 0; transform-style: preserve-3d; }
+.panel { position: absolute; left: 50%; top: 50%; display: block; will-change: transform, opacity; }
+.panel svg { display: block; width: 100%; height: 100%; }
+.fly { position: fixed; z-index: 40; transform-origin: 0 0; pointer-events: none; }
+.fly svg { display: block; width: 100%; height: 100%; }
+
+.titleblock { position: absolute; z-index: 20; left: var(--gl); bottom: 96px; max-width: calc(100% - 340px); }
+.titleblock h1 { margin: 0; font: 400 clamp(2.4rem, 6.2vw, 5.6rem)/.9 var(--display); text-transform: uppercase; letter-spacing: -.005em; }
+.titleblock p { margin: 10px 0 0; font: 400 10px/1.2 var(--ui); color: var(--mute); }
+.meta { position: absolute; z-index: 20; right: var(--gr); bottom: 96px; width: 270px; font-size: 10.5px; line-height: 1.4; }
+.meta .row1 { display: flex; gap: 6px; color: var(--mute); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.meta .row1 span + span::before { content: "/"; margin-right: 6px; }
+.meta p { margin: 0 0 14px; font-size: 11.5px; line-height: 1.35; }
+.meta dl { display: grid; grid-template-columns: .6fr 1fr 1.2fr; gap: 3px 10px; margin: 0; }
+.meta dt { color: var(--mute); }
+.meta dd { margin: 0; }
+
+.strip { position: absolute; z-index: 22; left: 50%; bottom: 46px; transform: translateX(-50%); max-width: calc(100% - 2 * max(16px, 5vw)); }
+.thumbs { display: flex; gap: 6px; align-items: flex-end; overflow-x: auto; overflow-y: visible; padding: 22px 6px 4px; scrollbar-width: none; }
+.thumbs::-webkit-scrollbar { display: none; }
+.th { position: relative; flex: none; width: 38px; height: 34px; opacity: .55; transition: opacity .25s, transform .3s cubic-bezier(.2,.7,.2,1); }
+.th svg { display: block; width: 100%; height: 100%; }
+.th:hover, .th:focus-visible { opacity: 1; }
+.th[aria-current="true"] { opacity: 1; transform: translateY(-5px); outline: 1px solid var(--ink); outline-offset: 2px; }
+.th::after { content: attr(data-name); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--paper); font: 500 9px/1 var(--ui); letter-spacing: .06em; padding: 5px 7px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.th:hover::after, .th:focus-visible::after { opacity: 1; }
+.adj { position: absolute; z-index: 22; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; font: 500 9px/1 var(--ui); letter-spacing: .06em; white-space: nowrap; }
+.adj button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.adj i { color: var(--mute); font-style: normal; }
+
+.bar { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; height: 32px; background: linear-gradient(to top, var(--accent) 0, color-mix(in srgb, var(--accent) 35%, transparent) 40%, transparent 100%); opacity: 0; transition: opacity .6s; pointer-events: none; }
+#app[data-view="project"] .bar { opacity: 1; }
+
+.toast { position: absolute; z-index: 50; left: 50%; bottom: 70px; transform: translate(-50%, 10px); background: var(--ink); color: var(--paper); font: 500 11px/1 var(--ui); padding: 10px 14px; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 720px) {
+  .top .center, .top .hide-s { display: none; }
+  .deckwrap { top: 92px; bottom: 310px; }
+  .titleblock { max-width: 100%; right: var(--gr); bottom: 206px; }
+  .titleblock h1 { font-size: clamp(2.2rem, 12vw, 3.4rem); }
+  .meta { left: var(--gl); right: var(--gr); width: auto; bottom: 108px; }
+  .meta dl { display: none; }
+  .meta p { margin-bottom: 0; }
+  .strip { bottom: 50px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile .t-in, .th, .toast, .bar { transition: none; }
+}
+html{color-scheme:dark} .field{inset:54px 0 22px}.tagline{width:90%;font-size:clamp(40px,5vw,84px);letter-spacing:-.04em;text-shadow:0 3px 20px #09090b}
+.tagline span{display:block;font:400 13px var(--ui);letter-spacing:0;color:#ccc7d3;margin-top:10px}
+#visit{color:var(--accent);display:inline-block;margin-top:10px;font:500 13px var(--ui);text-underline-offset:4px}
+@media(max-width:720px){.top{grid-template-columns:auto 1fr}.top nav{gap:12px}.top a{font-size:9px}.titleblock{bottom:210px}.deckwrap{bottom:330px}.tagline span{font-size:11px}}
+#watch{pointer-events:auto;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#19191f;border:1px solid #48484e;border-radius:30px;font:500 12px var(--ui);padding:11px 18px}#watch:hover{background:#35353c}.field{bottom:58px}dialog{width:min(92vw,1080px);background:#111116;color:white;border:0;padding:12px}dialog::backdrop{background:#000e}video{display:block;width:100%;max-height:78dvh}dialog button{float:right;padding:6px 0 12px}
+</style></head><body>
+
+<div id="app" data-view="index">
+  <header class="top">
+    <a class="mark" href="#index" aria-label="Home, project index">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c.6 5.6 4.9 10.4 11 11-6.1.6-10.4 5.4-11 11-.6-5.6-4.9-10.4-11-11C7.1 11.4 11.4 6.6 12 1Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>
+    </a>
+    <a class="center" id="navIndex" href="#index" aria-current="page">
+      <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><rect width="4" height="10" fill="#cfcbd5"/><rect x="6" width="4" height="10" fill="#9b96a3"/><rect x="12" width="4" height="10" fill="#cfcbd5"/></svg><span>Index</span>
+    </a>
+    <nav aria-label="Contact">
+<a href="https://www.instagram.com/peradspera" target="_blank" rel="noopener">@peradspera</a>
+<a href="https://www.instagram.com/shineahj/" target="_blank" rel="noopener">@shineahj</a>
+<a class="cta" href="https://github.com/ahjshine" target="_blank" rel="noopener">GitHub ↗</a>
+
+
+    </nav>
+  </header>
+
+  <main>
+    <section class="view" id="indexView" aria-label="Project index">
+      <div class="field" id="field"><div class="stage" id="stage"></div></div>
+      <button id="watch">▶　Home · STARGAZING Verse　 /　0:26</button>
+<dialog id="film" aria-label="Home – STARGAZING Verse"><button id="dismiss">Close ×</button><video playsinline controls preload="none" src="stargazing.mp4"></video></dialog>
+<p class="tagline" id="tagline"></p>
+    </section>
+
+    <section class="view" id="projectView" aria-label="Project" hidden>
+      <button class="back chrome" id="back" type="button"><span aria-hidden="true">←</span> Back</button>
+      <div class="deckwrap" id="deckWrap"></div>
+      <div class="titleblock chrome" id="titleBlock">
+        <h1 id="pTitle" tabindex="-1"></h1>
+        <p id="pSub"></p><a id="visit" target="_blank" rel="noopener">Open project ↗</a>
+      </div>
+      <aside class="meta chrome" id="meta" aria-label="Project details">
+        <div class="row1"><span id="pCount"></span><span id="pKind"></span></div>
+        <p id="pBlurb"></p>
+        <dl><dt>Year</dt><dt>Type</dt><dt>Platform</dt><dd id="pYear"></dd><dd id="pDisc"></dd><dd id="pCraft"></dd></dl>
+      </aside>
+      <nav class="strip chrome" aria-label="Projects"><div class="thumbs" id="thumbs"></div></nav>
+      <div class="adj chrome" id="adj"></div>
+    </section>
+  </main>
+
+  <div class="bar" id="bar"></div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="sr" id="live" aria-live="polite"></div>
+  <noscript><p style="position:absolute;z-index:99;left:16px;top:70px;font:14px system-ui">This portfolio needs JavaScript to show its projects.</p></noscript>
+</div>
+
+<script>
+(() => {
+const PROJECTS=[
+  {
+    "slug": "y2kdigicam",
+    "title": "Y2K Digicam",
+    "url": "https://y2kdigicam.github.io/",
+    "discipline": "Photo editor",
+    "craft": "Web",
+    "blurb": "Give photos and clips the grain and color of an early digital camera, right in your browser.",
+    "bg": "#482044",
+    "ink": "#482044",
+    "fg": "#fffaf4",
+    "acc": "#ff92c8",
+    "accent": "#ff92c8",
+    "shape": "ring",
+    "alt": "circle",
+    "lines": [
+      "Digital",
+      "nostalgia"
+    ],
+    "year": 2026
+  },
+  {
+    "slug": "my2026inpictures",
+    "title": "My 2026 in Pictures",
+    "url": "https://my2026inpictures.github.io/",
+    "discipline": "Slideshow",
+    "craft": "Web",
+    "blurb": "Turn a year of photos into a slideshow with captions, music and transitions. Your photos stay on your device.",
+    "bg": "#70311a",
+    "ink": "#70311a",
+    "fg": "#fffaf4",
+    "acc": "#ffac63",
+    "accent": "#ffac63",
+    "shape": "blocks",
+    "alt": "circle",
+    "lines": [
+      "A year in",
+      "photos"
+    ],
+    "year": 2026
+  },
+  {
+    "slug": "rally",
+    "title": "−34°",
+    "url": "https://ahjshine.github.io/-34/",
+    "discipline": "Racing game",
+    "craft": "Three.js",
+    "blurb": "Race through eight snowy stages after dark. Take on a timed sprint or keep driving in endless mode.",
+    "bg": "#133c68",
+    "ink": "#133c68",
+    "fg": "#fffaf4",
+    "acc": "#83cbff",
+    "accent": "#83cbff",
+    "shape": "half",
+    "alt": "circle",
+    "lines": [
+      "Winter",
+      "rally"
+    ],
+    "year": 2026
+  },
+  {
+    "slug": "localdock",
+    "title": "LocalDock",
+    "url": "https://localdock.github.io/",
+    "discipline": "Dev tools",
+    "craft": "Windows",
+    "blurb": "Start and stop local servers from the Windows system tray. Check ports, uptime and network addresses at a glance.",
+    "bg": "#214337",
+    "ink": "#214337",
+    "fg": "#fffaf4",
+    "acc": "#bcef79",
+    "accent": "#bcef79",
+    "shape": "bars",
+    "alt": "circle",
+    "lines": [
+      "Local",
+      "servers"
+    ],
+    "year": 2026
+  },
+  {
+    "slug": "ssh-vault",
+    "title": "SSH Vault",
+    "url": "https://getsshvault.github.io/",
+    "discipline": "SSH client",
+    "craft": "Windows",
+    "blurb": "Keep server details and keys in a local encrypted vault. Connect with one click or a short terminal command.",
+    "bg": "#35296b",
+    "ink": "#35296b",
+    "fg": "#fffaf4",
+    "acc": "#bfabff",
+    "accent": "#bfabff",
+    "shape": "arch",
+    "alt": "circle",
+    "lines": [
+      "Private",
+      "keys"
+    ],
+    "year": 2026
+  }
+];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  const SLIDES = [
+    { name: "Key art",  vb: [400, 500] },
+    { name: "Headline", vb: [640, 400] },
+    { name: "Wordmark", vb: [640, 400] },
+    { name: "Detail",   vb: [400, 400] }
+  ];
+
+  /* ===== helpers ===== */
+  const $ = s => document.querySelector(s);
+  const app = $("#app"), indexView = $("#indexView"), projectView = $("#projectView");
+  const field = $("#field"), stage = $("#stage"), deckWrap = $("#deckWrap");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const D = ms => reduce ? 0 : ms;
+  const pad2 = n => String(n).padStart(2, "0");
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const shuffle = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const announce = msg => { $("#live").textContent = ""; setTimeout(() => { $("#live").textContent = msg; }, 30); };
+  let toastT;
+  const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); };
+
+  /* ===== generated art ===== */
+  function shp(kind, cx, cy, r, fill) {
+    switch (kind) {
+      case "circle": return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`;
+      case "arch":   return `<path d="M${cx - r} ${cy + r}V${cy}A${r} ${r} 0 0 1 ${cx + r} ${cy}V${cy + r}Z" fill="${fill}"/>`;
+      case "half":   return `<path d="M${cx - r} ${cy + r / 2}A${r} ${r} 0 0 1 ${cx + r} ${cy + r / 2}Z" fill="${fill}"/>`;
+      case "ring":   return `<circle cx="${cx}" cy="${cy}" r="${r * .82}" fill="none" stroke="${fill}" stroke-width="${r * .36}"/>`;
+      case "bars":   return [0, 1, 2, 3].map(i => `<rect x="${cx - r}" y="${cy - r + i * r / 2}" width="${2 * r}" height="${r * .34}" fill="${fill}"/>`).join("");
+      default:       return `<rect x="${cx - r}" y="${cy - r}" width="${r}" height="${r}" fill="${fill}"/><circle cx="${cx + r / 2}" cy="${cy - r / 2}" r="${r / 2}" fill="${fill}"/><rect x="${cx}" y="${cy}" width="${r}" height="${r}" fill="${fill}"/>`;
+    }
+  }
+  const onColor = (hex, p) => { const n = parseInt(hex.slice(1), 16), l = .299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255); return l > 150 ? p.ink : p.fg; };
+  const artCache = new Map();
+  function art(p, k, slice) {
+    const key = p.slug + k + (slice ? "s" : "");
+    if (artCache.has(key)) return artCache.get(key);
+    const [W, H] = SLIDES[k].vb;
+    let b = "";
+    if (k === 0) {
+      b = `<rect width="${W}" height="${H}" fill="${p.bg}"/>${shp(p.shape, 200, 335, 128, p.acc)}${shp(p.alt, 92, 168, 32, p.fg)}` +
+          `<text x="28" y="58" font-family="Instrument Serif,Georgia,serif" font-size="36" fill="${p.fg}">${esc(p.title)}</text>` +
+          `<text x="28" y="${H - 24}" font-family="Geist,system-ui,sans-serif" font-size="10" letter-spacing="1.6" fill="${p.fg}" opacity=".7">SHINE AHUJA · ${p.year}</text>`;
+    } else if (k === 1) {
+      const n = p.lines.length, fs = n > 2 ? 72 : 90, y0 = (H - n * fs * 1.02) / 2 + fs * .84, tc = onColor(p.acc, p);
+      b = `<rect width="${W}" height="${H}" fill="${p.acc}"/>` + p.lines.map((l, i) =>
+        `<text x="44" y="${y0 + i * fs * 1.02}" font-family="Geist,system-ui,sans-serif" font-weight="600" font-size="${fs}" letter-spacing="-3" fill="${tc}">${esc(l)}</text>`).join("");
+    } else if (k === 2) {
+      b = `<rect width="${W}" height="${H}" style="fill:color-mix(in srgb, ${p.acc} 22%, #fff)"/>${shp(p.shape, 320, 150, 38, p.ink)}` +
+          `<text x="320" y="262" text-anchor="middle" font-family="Geist,system-ui,sans-serif" font-weight="600" font-size="48" letter-spacing="-2" fill="${p.ink}">${esc(p.title.toLowerCase())}</text>`;
+    } else {
+      const seq = [p.shape, p.alt, "circle", "ring", "bars", "blocks", p.alt, p.shape, "half"];
+      b = `<rect width="${W}" height="${H}" fill="${p.fg}"/>`;
+      for (let i = 0; i < 9; i++) b += shp(seq[i], 70 + (i % 3) * 130, 70 + Math.floor(i / 3) * 130, 40, i % 2 ? p.acc : p.ink);
+    }
+    const out = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="${slice ? "xMidYMid slice" : "xMidYMid meet"}" aria-hidden="true" focusable="false">${b}</svg>`;
+    artCache.set(key, out);
+    return out;
+  }
+
+  /* ===== index field ===== */
+  let tiles = [], px = 0, py = 0, tx = 0, ty = 0, firstBuild = true;
+  function buildField() {
+    const W = field.clientWidth, H = field.clientHeight;
+    if (!W || !H) return;
+    const mobile = W < 720, cols = mobile ? 3 : 5, rows = mobile ? 5 : 4, r = rng(11);
+    const ks = mobile ? [0, 1] : [0, 1, 2];
+    const covers = PROJECTS.map((_, pi) => ({ pi, k: 0 }));
+    const rest = []; PROJECTS.forEach((_, pi) => ks.forEach(k => { if (k) rest.push({ pi, k }); }));
+    const defs = covers.concat(shuffle(rest, r));
+    const centre = mobile ? [[0, 2], [1, 2], [2, 2]] : [[1,1],[2,1],[3,1],[1,2],[2,2],[3,2]];
+    const cells = []; for (let ro = 0; ro < rows; ro++) for (let c = 0; c < cols; c++) if (!centre.some(([a, b]) => a === c && b === ro)) cells.push([c, ro]);
+    shuffle(cells, r);
+    const n = Math.min(defs.length, Math.floor(cells.length));
+    stage.textContent = ""; tiles = [];
+    const cw = W / cols, ch = H / rows;
+    for (let i = 0; i < n; i++) {
+      const { pi, k } = defs[i], p = PROJECTS[pi], [c, ro] = cells[i];
+      const asp = SLIDES[k].vb[0] / SLIDES[k].vb[1];
+      let th = ch * (.5 + r() * .32), tw = th * asp;
+      if (tw > cw * .88) { tw = cw * .88; th = tw / asp; }
+      const cx = (c + .5) * cw + (r() - .5) * cw * .22, cy = (ro + .5) * ch + (r() - .5) * ch * .22;
+      const xn = (cx - W / 2) / (W / 2), yn = (cy - H / 2) / (H / 2);
+      const el = document.createElement("button");
+      el.type = "button"; el.className = "tile";
+      el.style.width = tw + "px"; el.style.height = th + "px";
+      el.setAttribute("aria-label", `${p.title}, ${SLIDES[k].name}. Open project`);
+      el.innerHTML = `<span class="t-in">${art(p, k, true)}</span><span class="t-cap">${esc(p.title)}</span>`;
+      el.addEventListener("click", () => openProject(pi, k, el));
+      stage.appendChild(el);
+      tiles.push({ el, x: cx - tw / 2, y: cy - th / 2, z: -(Math.abs(xn) + Math.abs(yn)) * 90 + (r() - .5) * 200,
+        ry: -xn * 34 + (r() - .5) * 10, rx: yn * 9 + (r() - .5) * 6, rz: (r() - .5) * 4, ph: r() * 6.28 });
+      if (firstBuild && !reduce) el.firstChild.animate([{ opacity: 0, transform: "scale(.82)" }, { opacity: 1, transform: "scale(1)" }],
+        { duration: 700, delay: 60 + i * 35, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" });
+    }
+    firstBuild = false;
+    draw(0);
+  }
+  function draw(t) {
+    for (const o of tiles) {
+      const k = clamp((o.z + 300) / 340, 0, 1);
+      const ox = -px * (6 + k * 30), oy = -py * (4 + k * 20);
+      const dx = reduce ? 0 : Math.sin(t * .00035 + o.ph) * 5, dy = reduce ? 0 : Math.cos(t * .0003 + o.ph) * 4;
+      o.el.style.transform = `translate3d(${o.x + ox + dx}px,${o.y + oy + dy}px,${o.z}px) rotateY(${o.ry + px * 4}deg) rotateX(${o.rx - py * 3}deg) rotateZ(${o.rz}deg)`;
+    }
+  }
+  function tick(t) {
+    requestAnimationFrame(tick);
+    if (app.dataset.view !== "index" || reduce) return;
+    px += (tx - px) * .06; py += (ty - py) * .06;
+    draw(t);
+  }
+  indexView.addEventListener("pointermove", e => {
+    const r = field.getBoundingClientRect();
+    tx = ((e.clientX - r.left) / r.width - .5) * 2; ty = ((e.clientY - r.top) / r.height - .5) * 2;
+  });
+
+  /* ===== project view: deck ===== */
+  let deck = null, cur = { pi: 0, si: 0 }, busy = false, lastTile = null, suppress = null;
+
+  function mountDeck(pi, si) {
+    const p = PROJECTS[pi], el = document.createElement("div");
+    el.className = "deck";
+    const panels = SLIDES.map((s, k) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "panel"; b.dataset.k = k;
+      b.setAttribute("aria-label", `${s.name}, image ${k + 1} of ${SLIDES.length}`);
+      b.innerHTML = art(p, k);
+      b.addEventListener("click", onPanelClick);
+      el.appendChild(b); return b;
+    });
+    deckWrap.appendChild(el);
+    const d = { el, panels, pi, pos: si, target: si, sizes: [], centers: [], raf: 0 };
+    layoutDeck(d); renderDeck(d);
+    return d;
+  }
+  function layoutDeck(d) {
+    const w = deckWrap.clientWidth, h = deckWrap.clientHeight;
+    const maxH = Math.min(h * .96, 620), maxW = w * (w < 720 ? .84 : .6), gap = Math.max(24, w * .03);
+    d.sizes = SLIDES.map(s => { const a = s.vb[0] / s.vb[1]; let ph = maxH, pw = ph * a; if (pw > maxW) { pw = maxW; ph = pw / a; } return [pw, ph]; });
+    d.centers = []; let x = 0;
+    d.sizes.forEach((s, k) => { if (k) x += d.sizes[k - 1][0] / 2 + gap + s[0] / 2; d.centers.push(x); });
+    d.panels.forEach((el, k) => { const [pw, ph] = d.sizes[k]; el.style.width = pw + "px"; el.style.height = ph + "px"; el.style.marginLeft = -pw / 2 + "px"; el.style.marginTop = -ph / 2 + "px"; });
+  }
+  function centerAt(d, pos) {
+    const n = d.centers.length, i = clamp(Math.floor(pos), 0, n - 2);
+    return d.centers[i] + (d.centers[i + 1] - d.centers[i]) * (pos - i);
+  }
+  function renderDeck(d) {
+    const c0 = centerAt(d, d.pos);
+    d.panels.forEach((el, k) => {
+      const o = k - d.pos, ao = Math.abs(o);
+      const x = (d.centers[k] - c0) * .86, z = -Math.min(ao, 3) * 170, ry = clamp(-o * 30, -58, 58), sc = 1 - Math.min(ao, 3) * .05;
+      const op = ao < .01 ? 1 : clamp(1 - ao * .62, 0, 1);
+      el.style.transform = `translate3d(${x}px,0,${z}px) rotateY(${ry}deg) scale(${sc})`;
+      el.style.opacity = op.toFixed(3);
+      el.style.visibility = op < .01 ? "hidden" : "";
+      el.style.pointerEvents = ao > 1.6 ? "none" : "";
+      el.tabIndex = ao > 1.6 ? -1 : 0;
+    });
+  }
+  function kick(d) {
+    if (d.raf) return;
+    const step = () => {
+      const diff = d.target - d.pos;
+      if (reduce || Math.abs(diff) < .002) { d.pos = d.target; d.raf = 0; renderDeck(d); return; }
+      d.pos += diff * .14; renderDeck(d); d.raf = requestAnimationFrame(step);
+    };
+    d.raf = requestAnimationFrame(step);
+  }
+  let dragged = false;
+  function onPanelClick(e) {
+    if (dragged) return;
+    const k = +e.currentTarget.dataset.k;
+    if (k !== cur.si && deck && !busy) { cur.si = k; deck.target = k; kick(deck); updateLabel(); announceSlide(); }
+  }
+  function announceSlide() { announce(`${PROJECTS[cur.pi].title}, ${SLIDES[cur.si].name}, image ${cur.si + 1} of ${SLIDES.length}`); }
+  function go(delta) {
+    if (busy || !deck) return;
+    const n = SLIDES.length, ns = cur.si + delta;
+    if (ns >= 0 && ns < n) { cur.si = ns; deck.target = ns; kick(deck); updateLabel(); announceSlide(); return; }
+    const dir = delta > 0 ? 1 : -1;
+    switchProject((cur.pi + dir + PROJECTS.length) % PROJECTS.length, dir > 0 ? 0 : n - 1, dir);
+  }
+  // drag / swipe
+  let drag = null;
+  deckWrap.addEventListener("pointerdown", e => {
+    if (!deck || busy) return;
+    drag = { x: e.clientX, pos: deck.pos, id: e.pointerId, moved: false };
+  });
+  deckWrap.addEventListener("pointermove", e => {
+    if (!drag || !deck) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) > 7) { drag.moved = true; dragged = true; deckWrap.classList.add("drag"); try { deckWrap.setPointerCapture(drag.id); } catch (_) {} }
+    if (drag.moved) { const step = Math.max(240, (deck.centers[1] || 500) * .86); deck.pos = clamp(drag.pos - dx / step, -.4, SLIDES.length - .6); deck.target = deck.pos; renderDeck(deck); }
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    const was = drag.moved; drag = null; deckWrap.classList.remove("drag");
+    if (was && deck) {
+      const t = clamp(Math.round(deck.pos), 0, SLIDES.length - 1);
+      if (t !== cur.si) { cur.si = t; updateLabel(); announceSlide(); }
+      deck.target = t; kick(deck);
+      setTimeout(() => { dragged = false; }, 60);
+    }
+  };
+  deckWrap.addEventListener("pointerup", endDrag);
+  deckWrap.addEventListener("pointercancel", endDrag);
+  // wheel / trackpad: one gesture = one step
+  let wAcc = 0, wLock = 0, wT;
+  projectView.addEventListener("wheel", e => {
+    const v = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    wAcc += v; clearTimeout(wT); wT = setTimeout(() => { wAcc = 0; }, 160);
+    const now = performance.now();
+    if (Math.abs(wAcc) > 50 && now > wLock) { go(wAcc > 0 ? 1 : -1); wLock = now + 520; wAcc = 0; }
+  }, { passive: true });
+
+  /* ===== chrome (text, strip, accent) ===== */
+  const thumbs = $("#thumbs");
+  PROJECTS.forEach((p, pi) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "th"; b.dataset.name = p.title;
+    b.setAttribute("aria-label", `Open ${p.title}`);
+    b.innerHTML = art(p, 0, true);
+    b.addEventListener("click", () => { if (pi !== cur.pi) switchProject(pi, 0, pi > cur.pi ? 1 : -1); });
+    thumbs.appendChild(b);
+  });
+  function setActive(pi) {
+    [...thumbs.children].forEach((b, i) => b.setAttribute("aria-current", i === pi ? "true" : "false"));
+    const b = thumbs.children[pi];
+    thumbs.scrollTo({ left: b.offsetLeft - thumbs.clientWidth / 2 + b.offsetWidth / 2, behavior: reduce ? "auto" : "smooth" });
+    const prev = PROJECTS[(pi - 1 + PROJECTS.length) % PROJECTS.length], next = PROJECTS[(pi + 1) % PROJECTS.length];
+    const adj = $("#adj"); adj.textContent = "";
+    const mk = (txt, to, dir) => { const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = txt; b2.addEventListener("click", () => switchProject(to, 0, dir)); return b2; };
+    const sep = document.createElement("i"); sep.textContent = "·";
+    adj.append(mk("← " + prev.title, (pi - 1 + PROJECTS.length) % PROJECTS.length, -1), sep, mk(next.title + " →", (pi + 1) % PROJECTS.length, 1));
+  }
+  function updateLabel() { $("#pKind").textContent = `${SLIDES[cur.si].name} · ${cur.si + 1}/${SLIDES.length}`; }
+  function setChrome(pi, si, animate) {
+    const p = PROJECTS[pi];
+    $("#visit").href=p.url; $("#pTitle").textContent = p.title; $("#pTitle").style.fontSize=pi===1?"clamp(23px,4vw,56px)":""; $("#pSub").textContent = `${p.discipline} — ${p.year}`;
+    $("#pCount").textContent = `${pad2(pi + 1)} / ${pad2(PROJECTS.length)}`;
+    $("#pBlurb").textContent = p.blurb; $("#pYear").textContent = p.year; $("#pDisc").textContent = p.discipline; $("#pCraft").textContent = p.craft;
+    updateLabel(); setActive(pi); app.style.setProperty("--accent", p.accent);
+    if (animate) ["#titleBlock", "#meta"].forEach(s => $(s).animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(500), delay: D(220), fill: "backwards" }));
+    document.title = `${p.title} · Shine Ahuja`;
+    announce(`${p.title}, project ${pi + 1} of ${PROJECTS.length}. ${SLIDES[si].name}, image ${si + 1} of ${SLIDES.length}`);
+  }
+  function setHash(h) { suppress = h; if (location.hash.slice(1) !== h) location.hash = h; else suppress = null; }
+
+  /* ===== transitions ===== */
+  const EASE = "cubic-bezier(.7,0,.2,1)";
+  function openProject(pi, si, tile) {
+    if (busy) return; busy = true; lastTile = tile || null;
+    const tin = tile && tile.querySelector(".t-in"), tr = tin && !reduce ? tin.getBoundingClientRect() : null;
+    cur = { pi, si };
+    app.dataset.view = "project"; projectView.hidden = false; $("#navIndex").removeAttribute("aria-current");
+    deck = mountDeck(pi, si); setChrome(pi, si, false);
+    setHash(PROJECTS[pi].slug);
+    document.querySelectorAll("#projectView .chrome").forEach(el => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(500), delay: D(tr ? 450 : 100), fill: "backwards" }));
+    indexView.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(1.08)" }], { duration: D(tr ? 650 : 300), easing: "ease-in", fill: "forwards" })
+      .onfinish = () => { indexView.hidden = true; indexView.getAnimations().forEach(a => a.cancel()); };
+    const hero = deck.panels[si];
+    if (tr) {
+      const pr = hero.getBoundingClientRect(); hero.style.visibility = "hidden";
+      deck.panels.forEach(el => { if (el !== hero) el.animate([{ opacity: 0 }, { opacity: +el.style.opacity || 0 }], { duration: D(600), delay: D(500), fill: "backwards" }); });
+      const fly = document.createElement("div"); fly.className = "fly";
+      Object.assign(fly.style, { left: pr.left + "px", top: pr.top + "px", width: pr.width + "px", height: pr.height + "px" });
+      fly.innerHTML = art(PROJECTS[pi], si); document.body.appendChild(fly);
+      fly.animate([{ transform: `translate(${tr.left - pr.left}px,${tr.top - pr.top}px) scale(${tr.width / pr.width},${tr.height / pr.height})` }, { transform: "none" }], { duration: D(850), easing: EASE })
+        .onfinish = () => { fly.remove(); hero.style.visibility = ""; busy = false; $("#pTitle").focus({ preventScroll: true }); };
+    } else {
+      hero.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(400) }).onfinish = () => { busy = false; };
+    }
+  }
+  function closeProject() {
+    if (busy || app.dataset.view !== "project") return; busy = true;
+    app.dataset.view = "index"; indexView.hidden = false; $("#navIndex").setAttribute("aria-current", "page");
+    document.title = "Shine Ahuja";
+    indexView.animate([{ opacity: 0, transform: "scale(.94)" }, { opacity: 1, transform: "scale(1)" }], { duration: D(750), easing: "cubic-bezier(.2,.7,.2,1)" });
+    projectView.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D(350), fill: "forwards" }).onfinish = () => {
+      projectView.hidden = true; projectView.getAnimations().forEach(a => a.cancel());
+      if (deck) { cancelAnimationFrame(deck.raf); deck.el.remove(); deck = null; }
+      busy = false;
+      if (lastTile && lastTile.isConnected) lastTile.focus({ preventScroll: true });
+    };
+    setHash("index"); announce("Project index");
+  }
+  function switchProject(npi, nsi, dir) {
+    if (busy || !deck || app.dataset.view !== "project") return; busy = true;
+    const old = deck; cur = { pi: npi, si: nsi };
+    old.el.style.pointerEvents = "none";
+    deck = mountDeck(npi, nsi); setChrome(npi, nsi, true); setHash(PROJECTS[npi].slug);
+    const t = D(780);
+    old.el.animate([{ transform: "translate3d(0,0,0) rotateY(0)", opacity: 1 }, { transform: `translate3d(${-dir * 38}%,0,-300px) rotateY(${dir * 40}deg)`, opacity: 0 }], { duration: t, easing: EASE, fill: "forwards" })
+      .onfinish = () => { cancelAnimationFrame(old.raf); old.el.remove(); };
+    deck.el.animate([{ transform: `translate3d(${dir * 38}%,0,-300px) rotateY(${-dir * 40}deg)`, opacity: 0 }, { transform: "translate3d(0,0,0) rotateY(0)", opacity: 1 }], { duration: t, easing: EASE })
+      .onfinish = () => { busy = false; };
+  }
+
+  /* ===== routing, keys, misc ===== */
+  function route() {
+    const h = location.hash.slice(1), pi = PROJECTS.findIndex(p => p.slug === h);
+    if (pi >= 0) { if (app.dataset.view === "project") { if (cur.pi !== pi) switchProject(pi, 0, pi > cur.pi ? 1 : -1); } else openProject(pi, 0, null); }
+    else if (app.dataset.view === "project") closeProject();
+  }
+  addEventListener("hashchange", () => { if (suppress === location.hash.slice(1)) { suppress = null; return; } route(); });
+  $("#back").addEventListener("click", closeProject);
+  $("#navIndex").addEventListener("click", e => { if (app.dataset.view === "project") { e.preventDefault(); closeProject(); } else e.preventDefault(); });
+  document.querySelector(".mark").addEventListener("click", e => { e.preventDefault(); closeProject(); });
+  addEventListener("keydown", e => {
+    if (app.dataset.view !== "project" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); if (!busy) switchProject((cur.pi + 1) % PROJECTS.length, 0, 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); if (!busy) switchProject((cur.pi - 1 + PROJECTS.length) % PROJECTS.length, 0, -1); }
+    else if (e.key === "Escape" || e.key === "Backspace") { e.preventDefault(); closeProject(); }
+  });
+$("#tagline").innerHTML = `<small>Selected work · 2026</small>Shine Ahuja<span>Computer science undergraduate</span>`;
+
+
+
+
+
+
+
+
+
+  const film=$("#film"),video=$("video")
+  $("#watch").onclick=()=>{film.showModal();video.play().catch(()=>{})}
+  $("#dismiss").onclick=()=>film.close()
+  film.onclose=()=>video.pause()
+  film.onclick=e=>{if(e.target===film)film.close()}
+  let rz;
+  addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { buildField(); if (deck) { layoutDeck(deck); renderDeck(deck); } }); });
+  buildField(); requestAnimationFrame(tick);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { artCache.clear(); });
+  route();
+})();
+</script>
+
+</body></html>
