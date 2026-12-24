@@ -25,7 +25,7 @@
     content="Computer science undergraduate building creative tools, games and desktop apps.">
   <meta name="twitter:image" content="https://ahjshine.github.io/5.jpg">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Person","name":"Shine Ahuja","url":"https://ahjshine.github.io/","sameAs":["https://github.com/ahjshine","https://www.instagram.com/shineahj/","https://www.instagram.com/peradspera"],"description":"Computer science undergraduate building creative tools, games and desktop apps."}
+  {"@context":"https://schema.org","@type":"Person","name":"Shine Ahuja","url":"https://ahjshine.github.io/","sameAs":["https://github.com/ahjshine","https://www.linkedin.com/in/shine-ahuja/","https://www.instagram.com/shineahj/","https://www.instagram.com/peradspera"],"description":"Computer science undergraduate building creative tools, games and desktop apps."}
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1237,6 +1237,7 @@
       <nav aria-label="Contact">
         <a href="https://www.instagram.com/peradspera" target="_blank" rel="noopener noreferrer">@peradspera</a>
         <a href="https://www.instagram.com/shineahj/" target="_blank" rel="noopener noreferrer">@shineahj</a>
+        <a href="https://www.linkedin.com/in/shine-ahuja/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         <a class="cta" href="https://github.com/ahjshine" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </nav>
     </header>
@@ -1339,7 +1340,13 @@
           "craft": "Three.js",
           "blurb": "Race through eight snowy stages after dark. Take on a timed sprint or keep driving in endless mode.",
           "accent": "#83cbff",
-          "year": 2026
+          "year": 2026,
+          "slides": [
+            { "name": "Preview", "base": "2", "vb": [1280, 800], "smW": 480 },
+            { "name": "Gameplay", "video": "rally-gameplay.mp4", "poster": "rally-gameplay-poster.webp", "vb": [800, 426] },
+            { "name": "Features", "base": "2c", "vb": [1280, 800], "smW": 480 },
+            { "name": "Details", "base": "2d", "vb": [1280, 800], "smW": 480 }
+          ]
         },
         {
           "slug": "localdock",
@@ -1398,10 +1405,27 @@
           "blurb": "Short film with original audio.",
           "accent": "#d4d2cc",
           "year": 2026
+        },
+        {
+          "slug": "vayu-kumbha",
+          "title": "Vayu Kumbha",
+          "subtitle": "SIH 2025 Grand Finale · Team Nuts & Volts",
+          "url": "https://www.linkedin.com/posts/shine-ahuja_sih2025-smartindiahackathon-innovation-activity-7405965769156497409-J8hk",
+          "cta": "View on LinkedIn ↗",
+          "discipline": "Hardware",
+          "craft": "SIH 2025",
+          "blurb": "Indigenous, low-cost hydrogen storage cylinder built with Team Nuts & Volts for the Smart India Hackathon 2025 Hardware Edition Grand Finale at MIT ADT University.",
+          "accent": "#60c3ff",
+          "year": 2025,
+          "slides": [
+            { "name": "Prototype", "base": "vayu-kumbha", "vb": [960, 1280], "smW": 360 },
+            { "name": "CAD Exploded", "base": "vayu-kumbha-b", "vb": [1280, 800], "smW": 480 },
+            { "name": "Team", "base": "vayu-kumbha-c", "vb": [652, 820], "smW": 382 }
+          ]
         }
       ];
       const SLIDES = [{ name: "Preview", vb: [16, 10] }, { name: "Inside", vb: [16, 10] }, { name: "Features", vb: [16, 10] }, { name: "Details", vb: [16, 10] }];
-      const slidesFor = p => p.film ? [{ name: "Film", vb: [p.aspect, 1] }] : SLIDES;
+      const slidesFor = p => p.slides || (p.film ? [{ name: "Film", vb: [p.aspect, 1] }] : SLIDES);
       /* ===== helpers ===== */
       const $ = s => document.querySelector(s);
       const app = $("#app"), indexView = $("#indexView"), projectView = $("#projectView");
@@ -1428,10 +1452,20 @@
           }
           return `<video class="preview" style="object-fit:contain;background:#000;pointer-events:auto" controls playsinline preload="metadata" poster="${p.poster}" src="${p.film}"></video>`;
         }
+        const customSlide = p.slides && p.slides[k];
+        if (customSlide && customSlide.video) {
+          if (thumb) {
+            return `<img class="preview" alt="" width="480" height="300" decoding="async" loading="lazy" src="${customSlide.poster}">`;
+          }
+          return `<video class="preview" style="object-fit:contain;background:#000;pointer-events:auto" muted loop playsinline controls preload="metadata" poster="${customSlide.poster}" src="${customSlide.video}"></video>`;
+        }
         const idx = PROJECTS.indexOf(p);
         const suf = ['', 'b', 'c', 'd'][k];
-        const base = `${idx}${suf}`;
+        const base = customSlide ? customSlide.base : `${idx}${suf}`;
         const poster = `${base}.jpg`;
+        const w = customSlide ? customSlide.vb[0] : 1280;
+        const h = customSlide ? customSlide.vb[1] : 800;
+        const smW = customSlide ? (customSlide.smW || 480) : 480;
         if (allowVideo && !thumb && k === 0 && p.preview && !reduce) {
           return `<video class="preview preview-vid" style="object-fit:contain;background:#000" muted loop playsinline preload="none" width="560" height="350" poster="${base}-sm.webp" data-src="${p.preview}"></video>`;
         }
@@ -1439,7 +1473,7 @@
           return `<picture><source type="image/webp" srcset="${base}-sm.webp"><img class="preview" alt="" width="480" height="300" decoding="async" loading="lazy" src="${poster}"></picture>`;
         }
         const prio = eager ? ` fetchpriority="high"` : ` loading="lazy"`;
-        return `<picture><source type="image/webp" srcset="${base}-sm.webp 480w, ${base}.webp 1280w" sizes="(max-width:720px) 46vw, 60vw"><img class="preview" alt="" width="1280" height="800" decoding="async"${prio} src="${poster}"></picture>`;
+        return `<picture><source type="image/webp" srcset="${base}-sm.webp ${smW}w, ${base}.webp ${w}w" sizes="(max-width:720px) 46vw, 60vw"><img class="preview" alt="" width="${w}" height="${h}" decoding="async"${prio} src="${poster}"></picture>`;
       }
       /* ===== index field ===== */
       let tiles = [], px = 0, py = 0, tx = 0, ty = 0, firstBuild = true, rafId = 0, lastW = 0, lastH = 0, vidsStarted = false;
@@ -1468,19 +1502,27 @@
         if (!W || !H) return;
         if (!force && lastW && Math.abs(W - lastW) <= 2 && Math.abs(H - lastH) <= 2) return;
         lastW = W; lastH = H;
-        const mobile = W < 720, cols = mobile ? 2 : 3, rows = mobile ? 5 : 3, r = rng(11);
+        const mobile = W < 720, rows = mobile ? 5 : 3, r = rng(11);
         const defs = PROJECTS.map((_, pi) => ({ pi, k: 0 }));
-        const cells = mobile ? [[0, 0], [1, 0], [0, 3], [1, 3], [0, 4], [1, 4], [0, 1], [1, 1]] : [[0, 0], [1, 0], [2, 0], [0, 2], [1, 2], [2, 2], [0, 1], [2, 1]];
-        const n = Math.min(defs.length, Math.floor(cells.length));
+        // [col, row, colsInRow]
+        const cells = mobile
+          ? [[0, 0, 2], [1, 0, 2], [0, 3, 2], [1, 3, 2], [0, 4, 3], [1, 4, 3], [0, 1, 2], [1, 1, 2], [2, 4, 3]]
+          : [[0, 0, 3], [1, 0, 3], [2, 0, 3], [0, 2, 4], [1, 2, 4], [2, 2, 4], [0, 1, 3], [2, 1, 3], [3, 2, 4]];
+        const n = Math.min(defs.length, cells.length);
         stage.textContent = ""; tiles = [];
-        const cw = W / cols, ch = H / rows;
+        const ch = H / rows;
         for (let i = 0; i < n; i++) {
-          const { pi, k } = defs[i], p = PROJECTS[pi], [c, ro] = cells[i];
-          const asp = p.aspect || SLIDES[k].vb[0] / SLIDES[k].vb[1];
+          const { pi, k } = defs[i], p = PROJECTS[pi], [c, ro, rc] = cells[i];
+          const cw = W / rc;
+          const sl = slidesFor(p)[k];
+          const asp = p.aspect || (sl.vb[0] / sl.vb[1]);
           let th = ch * (mobile ? .66 + r() * .10 : .58 + r() * .21), tw = th * asp;
           if (tw > cw * (mobile ? .91 : .88)) { tw = cw * (mobile ? .91 : .88); th = tw / asp; }
+          if (mobile && th > ch * .78) { th = ch * .78; tw = th * asp; }
           const rowBias = mobile ? (ro === 0 ? -ch * .02 : ro === 1 ? -ch * .02 : ro === 3 ? -ch * .04 : ro === 4 ? -ch * .09 : 0) : 0;
           const cx = (c + .5) * cw + (r() - .5) * cw * (mobile ? .02 : W < 960 ? .04 : .14), cy = (ro + .5) * ch + rowBias + (r() - .5) * ch * (mobile ? .02 : .09);
+          const x = clamp(cx - tw / 2, 4, Math.max(4, W - tw - 4));
+          const y = clamp(cy - th / 2, 4, Math.max(4, H - th - (mobile ? 22 : 28)));
           const xn = (cx - W / 2) / (W / 2), yn = (cy - H / 2) / (H / 2);
           const el = document.createElement("button");
           el.type = "button"; el.className = "tile";
@@ -1490,13 +1532,13 @@
             const pW = p.aspect === 1 ? 400 : 480, pH = p.aspect === 1 ? 400 : 270;
             el.innerHTML = `<span class="t-in"><video class="preview preview-vid" muted loop playsinline preload="none" width="${pW}" height="${pH}" poster="${p.poster}" data-src="${p.preview}"></video></span><span class="t-cap">▶　${esc(p.title)}</span>`;
           } else {
-            el.setAttribute("aria-label", `${p.title}, ${SLIDES[k].name}. Open project`);
+            el.setAttribute("aria-label", `${p.title}, ${sl.name}. Open project`);
             el.innerHTML = `<span class="t-in">${art(p, k, false, i < 3, true)}</span><span class="t-cap">${esc(p.title)}</span>`;
           }
           el.addEventListener("click", () => openProject(pi, k, el));
           stage.appendChild(el);
           tiles.push({
-            el, x: cx - tw / 2, y: cy - th / 2, z: mobile ? -(Math.abs(xn) + Math.abs(yn)) * 35 + (r() - .5) * 80 : -(Math.abs(xn) + Math.abs(yn)) * 90 + (r() - .5) * 200,
+            el, x, y, z: mobile ? -(Math.abs(xn) + Math.abs(yn)) * 35 + (r() - .5) * 80 : -(Math.abs(xn) + Math.abs(yn)) * 90 + (r() - .5) * 200,
             ry: -xn * 34 + (r() - .5) * 10, rx: yn * 9 + (r() - .5) * 6, rz: (r() - .5) * 4, ph: r() * 6.28
           });
           if (firstBuild && !reduce) el.firstChild.animate([{ opacity: 0, transform: "scale(.82)" }, { opacity: 1, transform: "scale(1)" }],
@@ -1528,23 +1570,72 @@
 
       /* ===== project view: deck ===== */
       let deck = null, cur = { pi: 0, si: 0 }, busy = false, lastTile = null, suppress = null;
+      let lastTap = null, lastOpenAt = -Infinity;
+      const FILM_IG_URL = "https://www.instagram.com/peradspera";
+      const externalUrlFor = p => p.url || (p.film ? FILM_IG_URL : "");
+      function openExternal(p) {
+        const url = externalUrlFor(p);
+        if (!url) return;
+        const now = performance.now();
+        if (now - lastOpenAt < 600) return;
+        lastOpenAt = now;
+        lastTap = null;
+        window.open(url, "_blank", "noopener,noreferrer");
+        toast(p.film ? "Opening @peradspera ↗" : `Opening ${p.title} ↗`);
+      }
+      function isVideoControlsHit(e) {
+        if (e.target.tagName !== "VIDEO") return false;
+        const r = e.target.getBoundingClientRect();
+        return e.clientY > r.bottom - 52;
+      }
 
       function mountDeck(pi, si) {
         const p = PROJECTS[pi], slides = slidesFor(p), el = document.createElement("div");
         el.className = "deck";
+        const extUrl = externalUrlFor(p);
         const panels = slides.map((s, k) => {
-          const b = document.createElement(p.film ? "div" : "button");
-          if (!p.film) b.type = "button";
+          const isVid = Boolean(p.film || s.video);
+          const b = document.createElement(isVid ? "div" : "button");
+          if (!isVid) b.type = "button";
           b.className = p.film ? "panel panel-film" : "panel";
           b.dataset.k = k;
-          b.setAttribute("aria-label", p.film ? p.title : `${s.name}, image ${k + 1} of ${slides.length}`);
+          b.setAttribute("aria-label", p.film ? `${p.title}. Double-tap to open @peradspera` : `${s.name}, ${s.video ? "video" : "image"} ${k + 1} of ${slides.length}. Double-tap to open project`);
+          if (extUrl) b.title = p.film ? "Double-tap to open @peradspera" : `Double-tap to open ${p.title}`;
           b.innerHTML = art(p, k, false, true);
           if (!p.film) b.addEventListener("click", onPanelClick);
+          if (extUrl) {
+            b.addEventListener("dblclick", e => {
+              if (dragged || isVideoControlsHit(e)) return;
+              e.preventDefault();
+              e.stopPropagation();
+              openExternal(p);
+            });
+            b.addEventListener("pointerup", e => {
+              if (e.pointerType !== "touch" && e.pointerType !== "pen") return;
+              if (dragged || isVideoControlsHit(e)) { lastTap = null; return; }
+              const now = performance.now();
+              if (lastTap && lastTap.panel === b && now - lastTap.t <= 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) <= 28) {
+                e.preventDefault();
+                e.stopPropagation();
+                openExternal(p);
+              } else {
+                lastTap = { panel: b, t: now, x: e.clientX, y: e.clientY };
+              }
+            });
+          }
           el.appendChild(b); return b;
         });
         deckWrap.appendChild(el);
         const d = { el, panels, pi, slides, pos: si, target: si, sizes: [], centers: [], raf: 0 };
         layoutDeck(d); renderDeck(d);
+        panels.forEach((panel, k) => {
+          const v = panel.querySelector("video");
+          if (v && !p.film) {
+            const on = k === si;
+            v.controls = on;
+            v.style.pointerEvents = on ? "auto" : "none";
+          }
+        });
         return d;
       }
       function pauseDeck(d) {
@@ -1553,11 +1644,28 @@
       }
       function playDeckVideo(d) {
         if (!d) return;
-        const v = d.el.querySelector("video");
-        if (v && PROJECTS[d.pi].film) {
-          v.muted = false;
-          v.play().catch(() => { });
-        }
+        const activeIdx = Math.round(d.target);
+        const isFilm = Boolean(PROJECTS[d.pi].film);
+        d.panels.forEach((panel, k) => {
+          const v = panel.querySelector("video");
+          if (!v) return;
+          const on = k === activeIdx;
+          if (!isFilm) {
+            v.controls = on;
+            v.style.pointerEvents = on ? "auto" : "none";
+          }
+          if (on) {
+            if (isFilm) {
+              v.muted = false;
+              v.play().catch(() => { });
+            } else if (!reduce) {
+              v.muted = true;
+              v.play().catch(() => { });
+            }
+          } else {
+            v.pause();
+          }
+        });
       }
       function layoutDeck(d) {
         const w = deckWrap.clientWidth, h = deckWrap.clientHeight;
@@ -1611,16 +1719,16 @@
       function onPanelClick(e) {
         if (dragged) return;
         const k = +e.currentTarget.dataset.k;
-        if (k !== cur.si && deck && !busy) { cur.si = k; deck.target = k; kick(deck); updateLabel(); announceSlide(); }
+        if (k !== cur.si && deck && !busy) { cur.si = k; deck.target = k; kick(deck); playDeckVideo(deck); updateLabel(); announceSlide(); }
       }
       function announceSlide() {
         const p = PROJECTS[cur.pi], sl = slidesFor(p);
-        announce(p.film ? `${p.title}, film` : `${p.title}, ${sl[cur.si].name}, image ${cur.si + 1} of ${sl.length}`);
+        announce(p.film ? `${p.title}, film` : `${p.title}, ${sl[cur.si].name}, ${sl[cur.si].video ? "video" : "image"} ${cur.si + 1} of ${sl.length}`);
       }
       function go(delta) {
         if (busy || !deck) return;
         const n = deck.slides.length, ns = cur.si + delta;
-        if (ns >= 0 && ns < n) { cur.si = ns; deck.target = ns; kick(deck); updateLabel(); announceSlide(); return; }
+        if (ns >= 0 && ns < n) { cur.si = ns; deck.target = ns; kick(deck); playDeckVideo(deck); updateLabel(); announceSlide(); return; }
         const dir = delta > 0 ? 1 : -1;
         const nextPi = (cur.pi + dir + PROJECTS.length) % PROJECTS.length;
         const nextLen = slidesFor(PROJECTS[nextPi]).length;
@@ -1670,7 +1778,7 @@
               t = clamp(t + (vx < 0 ? 1 : -1), 0, n - 1);
             }
             if (t !== cur.si) { cur.si = t; updateLabel(); announceSlide(); }
-            deck.target = t; kick(deck);
+            deck.target = t; kick(deck); playDeckVideo(deck);
           }
           setTimeout(() => { dragged = false; }, 60);
         }
@@ -1721,7 +1829,10 @@
         const p = PROJECTS[pi], sl = slidesFor(p);
         $("#visit").hidden = !p.url;
         $("#visit").style.display = p.url ? "" : "none";
-        if (p.url) $("#visit").href = p.url;
+        if (p.url) {
+          $("#visit").href = p.url;
+          $("#visit").textContent = p.cta || "Open project ↗";
+        }
         $("#pTitle").textContent = p.title;
         $("#pTitle").style.fontSize = (p.slug === "my2026inpictures" || p.slug === "lighteditor") ? "clamp(23px,4vw,56px)" : "";
         $("#pSub").textContent = `${p.subtitle || p.discipline} — ${p.year}`;
