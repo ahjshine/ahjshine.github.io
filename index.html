@@ -1287,6 +1287,7 @@
           "slug": "rally",
           "title": "−34°",
           "url": "https://ahjshine.github.io/-34/",
+          "preview": "rally-preview.mp4",
           "discipline": "Racing game",
           "craft": "Three.js",
           "blurb": "Race through eight snowy stages after dark. Take on a timed sprint or keep driving in endless mode.",
@@ -1340,8 +1341,12 @@
       let toastT;
       const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); };
 
-      function art(p, k) {
-        return `<img class="preview" alt="" src="${PROJECTS.indexOf(p)}${['', 'b', 'c', 'd'][k]}.jpg">`
+      function art(p, k, thumb) {
+        const poster = `${PROJECTS.indexOf(p)}${['', 'b', 'c', 'd'][k]}.jpg`;
+        if (!thumb && k === 0 && p.preview) {
+          return `<video class="preview" style="object-fit:contain;background:#000" muted autoplay loop playsinline preload="auto" poster="${poster}" src="${p.preview}"></video>`;
+        }
+        return `<img class="preview" alt="" src="${poster}">`;
       }
       /* ===== index field ===== */
       const films = [{ title: "Home · STARGAZING Verse", label: "STARGAZING", file: "stargazing", aspect: 16 / 9 }, { title: "Per Ad Spera", label: "Per Ad Spera", file: "peradspera", aspect: 1 }];
@@ -1372,7 +1377,7 @@
             el.onclick = () => playFilm(movie);
           } else {
             el.setAttribute("aria-label", `${p.title}, ${SLIDES[k].name}. Open project`);
-            el.innerHTML = `<span class="t-in">${art(p, k, true)}</span><span class="t-cap">${esc(p.title)}</span>`;
+            el.innerHTML = `<span class="t-in">${art(p, k, false)}</span><span class="t-cap">${esc(p.title)}</span>`;
             el.addEventListener("click", () => openProject(pi, k, el));
           }
           stage.appendChild(el);
@@ -1578,7 +1583,7 @@
           deck.panels.forEach(el => { if (el !== hero) el.animate([{ opacity: 0 }, { opacity: +el.style.opacity || 0 }], { duration: D(600), delay: D(500), fill: "backwards" }); });
           const fly = document.createElement("div"); fly.className = "fly";
           Object.assign(fly.style, { left: pr.left + "px", top: pr.top + "px", width: pr.width + "px", height: pr.height + "px" });
-          fly.innerHTML = art(PROJECTS[pi], si); document.body.appendChild(fly);
+          fly.innerHTML = art(PROJECTS[pi], si, true); document.body.appendChild(fly);
           fly.animate([{ transform: `translate(${tr.left - pr.left}px,${tr.top - pr.top}px) scale(${tr.width / pr.width},${tr.height / pr.height})` }, { transform: "none" }], { duration: D(850), easing: EASE })
             .onfinish = () => { fly.remove(); hero.style.visibility = ""; busy = false; $("#pTitle").focus({ preventScroll: true }); };
         } else {
