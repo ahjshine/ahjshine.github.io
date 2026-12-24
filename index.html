@@ -1475,7 +1475,7 @@
         const n = SLIDES.length, ns = cur.si + delta;
         if (ns >= 0 && ns < n) { cur.si = ns; deck.target = ns; kick(deck); updateLabel(); announceSlide(); return; }
         const dir = delta > 0 ? 1 : -1;
-        switchProject((cur.pi + dir + PROJECTS.length) % PROJECTS.length, dir > 0 ? 0 : n - 1, dir);
+        openItem(cur.pi + dir, dir, dir > 0 ? 0 : n - 1);
       }
       // drag / swipe
       let drag = null;
@@ -1520,6 +1520,14 @@
         b.addEventListener("click", () => { if (pi !== cur.pi) switchProject(pi, 0, pi > cur.pi ? 1 : -1); });
         thumbs.appendChild(b);
       });
+      films.forEach((movie, fi) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "th th-film"; b.dataset.name = movie.label;
+        b.setAttribute("aria-label", `Play ${movie.title}`);
+        b.innerHTML = `<img class="preview" alt="" src="${movie.file}-poster.webp"><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center;font-size:10px;color:#fff;text-shadow:0 1px 4px #000">▶</span>`;
+        b.addEventListener("click", () => openItem(PROJECTS.length + fi, 1));
+        thumbs.appendChild(b);
+      });
       function setActive(pi) {
         [...thumbs.children].forEach((b, i) => b.setAttribute("aria-current", i === pi ? "true" : "false"));
         const b = thumbs.children[pi];
@@ -1539,29 +1547,28 @@
         const labelFor = item => item.file ? item.label : item.title;
         adj.append(mk("← " + labelFor(allItems[prevIdx]), prevIdx, -1), sep, mk(labelFor(allItems[nextIdx]) + " →", nextIdx, 1));
       }
-      function openItem(idx, dir) {
+      function openItem(idx, dir, nsi = 0) {
         const allItems = [...PROJECTS, ...films];
         const item = allItems[(idx + allItems.length) % allItems.length];
         if (item.file) {
-          if (film.open) playFilm(item);
-          else playFilm(item);
+          playFilm(item);
           return;
         }
         const pi = PROJECTS.indexOf(item);
         if (film.open) film.close();
-        if (app.dataset.view === "index") openProject(pi, 0, null);
-        else if (pi !== cur.pi) switchProject(pi, 0, dir);
+        if (app.dataset.view === "index") openProject(pi, nsi, null);
+        else if (pi !== cur.pi) switchProject(pi, nsi, dir);
       }
       function updateLabel() { $("#pKind").textContent = `${SLIDES[cur.si].name} · ${cur.si + 1}/${SLIDES.length}`; }
       function setChrome(pi, si, animate) {
         const p = PROJECTS[pi];
         $("#visit").href = p.url; $("#pTitle").textContent = p.title; $("#pTitle").style.fontSize = (p.slug === "my2026inpictures" || p.slug === "lighteditor") ? "clamp(23px,4vw,56px)" : ""; $("#pSub").textContent = `${p.discipline} — ${p.year}`;
-        $("#pCount").textContent = `${pad2(pi + 1)} / ${pad2(PROJECTS.length)}`;
+        $("#pCount").textContent = `${pad2(pi + 1)} / ${pad2(PROJECTS.length + films.length)}`;
         $("#pBlurb").textContent = p.blurb; $("#pYear").textContent = p.year; $("#pDisc").textContent = p.discipline; $("#pCraft").textContent = p.craft;
         updateLabel(); setActive(pi); app.style.setProperty("--accent", p.accent);
         if (animate) ["#titleBlock", "#meta"].forEach(s => $(s).animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(500), delay: D(220), fill: "backwards" }));
         document.title = `${p.title} · Shine Ahuja`;
-        announce(`${p.title}, project ${pi + 1} of ${PROJECTS.length}. ${SLIDES[si].name}, image ${si + 1} of ${SLIDES.length}`);
+        announce(`${p.title}, item ${pi + 1} of ${PROJECTS.length + films.length}. ${SLIDES[si].name}, image ${si + 1} of ${SLIDES.length}`);
       }
       function setHash(h) { suppress = h; if (location.hash.slice(1) !== h) location.hash = h; else suppress = null; }
 
