@@ -1363,10 +1363,10 @@
         for (let i = 0; i < n; i++) {
           const { pi, k, movie } = defs[i], p = PROJECTS[pi], [c, ro] = cells[i];
           const asp = movie?.aspect || SLIDES[k].vb[0] / SLIDES[k].vb[1];
-          let th = ch * (mobile ? .50 + r() * .10 : .58 + r() * .21), tw = th * asp;
-          if (tw > cw * (mobile ? .77 : .88)) { tw = cw * (mobile ? .77 : .88); th = tw / asp; }
-          const rowBias = mobile ? (ro === 1 ? -ch * .12 : ro === 3 ? ch * .10 : 0) : 0;
-          const cx = (c + .5) * cw + (r() - .5) * cw * (mobile ? .04 : .14), cy = (ro + .5) * ch + rowBias + (r() - .5) * ch * (mobile ? .04 : .09);
+          let th = ch * (mobile ? .66 + r() * .10 : .58 + r() * .21), tw = th * asp;
+          if (tw > cw * (mobile ? .91 : .88)) { tw = cw * (mobile ? .91 : .88); th = tw / asp; }
+          const rowBias = mobile ? (ro === 0 ? -ch * .02 : ro === 1 ? -ch * .02 : ro === 3 ? -ch * .04 : ro === 4 ? -ch * .09 : 0) : 0;
+          const cx = (c + .5) * cw + (r() - .5) * cw * (mobile ? .02 : .14), cy = (ro + .5) * ch + rowBias + (r() - .5) * ch * (mobile ? .02 : .09);
           const xn = (cx - W / 2) / (W / 2), yn = (cy - H / 2) / (H / 2);
           const el = document.createElement("button");
           el.type = "button"; el.className = "tile";
@@ -1382,7 +1382,7 @@
           }
           stage.appendChild(el);
           tiles.push({
-            el, x: cx - tw / 2, y: cy - th / 2, z: -(Math.abs(xn) + Math.abs(yn)) * 90 + (r() - .5) * 200,
+            el, x: cx - tw / 2, y: cy - th / 2, z: mobile ? -(Math.abs(xn) + Math.abs(yn)) * 35 + (r() - .5) * 80 : -(Math.abs(xn) + Math.abs(yn)) * 90 + (r() - .5) * 200,
             ry: -xn * 34 + (r() - .5) * 10, rx: yn * 9 + (r() - .5) * 6, rz: (r() - .5) * 4, ph: r() * 6.28
           });
           if (firstBuild && !reduce) el.firstChild.animate([{ opacity: 0, transform: "scale(.82)" }, { opacity: 1, transform: "scale(1)" }],
