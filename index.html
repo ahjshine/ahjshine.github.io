@@ -1,557 +1,1741 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Shine Ahuja · Selected work</title><meta name="description" content="Shine Ahuja, computer science undergraduate building creative tools, games and desktop apps.">
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Shine Ahuja · Selected work</title>
+  <meta name="description"
+    content="Shine Ahuja, computer science undergraduate building creative tools, games and desktop apps.">
 
 
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Instrument+Serif&display=swap">
-<style>
-/* Layout: full-viewport stage, no page scroll. Index = sparse 3D tile field;
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Instrument+Serif&display=swap">
+  <style>
+    /* Layout: full-viewport stage, no page scroll. Index = sparse 3D tile field;
    project = centred 3D carousel, serif title bottom-left, meta bottom-right,
    thumbnail strip bottom-centre, coloured accent bar along the bottom edge. */
-@property --accent { syntax: "<color>"; inherits: true; initial-value: #f77fbe; }
-:root {
-  --paper: #0c0c10;
-  --ink: #faf8f4;
-  --mute: #b5b1be;
-  --rule: #36353a;
-  --accent: #f77fbe;
-  --display: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --ui: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --gl: max(16px, env(safe-area-inset-left, 0px));
-  --gr: max(16px, env(safe-area-inset-right, 0px));
-}
-html { box-sizing: border-box; height: 100%; }
-*, *::before, *::after { box-sizing: inherit; }
-html, body { height: 100%; overflow: hidden; }
-body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--ui); -webkit-font-smoothing: antialiased; }
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-#pTitle:focus { outline: none; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    @property --accent {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: #f77fbe;
+    }
 
-#app { position: relative; height: 100%; overflow: hidden; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); transition: --accent .9s ease; }
+    :root {
+      --paper: #0c0c10;
+      --ink: #faf8f4;
+      --mute: #b5b1be;
+      --rule: #36353a;
+      --accent: #f77fbe;
+      --display: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --ui: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --gl: max(16px, env(safe-area-inset-left, 0px));
+      --gr: max(16px, env(safe-area-inset-right, 0px));
+    }
 
-/* top bar */
-.top { position: absolute; z-index: 30; left: 0; right: 0; top: 0; height: 52px; display: grid; grid-template-columns: 1fr auto 1fr; pointer-events: none; align-items: center; padding: 0 var(--gr) 0 var(--gl); }
-.top a, .top button { font: 500 10px/1 var(--ui); letter-spacing: .09em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
-.top a { pointer-events: auto; }
-.top .mark { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; }
-.top .mark svg { width: 18px; height: 18px; }
-.top .center { display: inline-flex; align-items: center; gap: 7px; color: var(--mute); }
-.top .center[aria-current="page"] { color: var(--ink); }
-.top nav { justify-self: end; display: flex; align-items: center; gap: 18px; }
-.top a.cta { background: var(--ink); color: var(--paper); padding: 9px 12px; display: inline-flex; gap: 6px; align-items: center; }
-.top a.cta:hover { background: #000; }
-.top a.link:hover, .top .center:hover { text-decoration: underline; text-underline-offset: 4px; }
+    html {
+      box-sizing: border-box;
+      height: 100%;
+    }
 
-/* index view */
-.view { position: absolute; inset: 0; }
-.field { position: absolute; inset: 0; perspective: 1400px; perspective-origin: 50% 50%; overflow: hidden; touch-action: none; }
-.stage { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
-.tile { position: absolute; left: 0; top: 0; display: block; will-change: transform; pointer-events: auto; }
-.tile .t-in { display: block; width: 100%; height: 100%; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
-.tile:hover .t-in, .tile:focus-visible .t-in { transform: scale(1.07) translateZ(30px); }
-.tile svg { display: block; width: 100%; height: 100%; }
-.tile .t-cap { position: absolute; left: 0; top: 100%; margin-top: 8px; font: 500 9px/1 var(--ui); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; opacity: 0; transition: opacity .25s; }
-.tile:hover .t-cap, .tile:focus-visible .t-cap { opacity: 1; }
-.tagline { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(24ch, 70vw); margin: 0; text-align: center; font: 400 clamp(1.15rem, 1.6vw, 1.5rem)/1.12 var(--display); text-wrap: balance; pointer-events: none; z-index: 5; }
-.tagline small { display: block; margin-bottom: 12px; font: 500 9px/1 var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+    *,
+    *::before,
+    *::after {
+      box-sizing: inherit;
+    }
 
-/* project view */
-.back { position: absolute; z-index: 25; left: var(--gl); top: 58px; font: 500 10px/1 var(--ui); letter-spacing: .09em; text-transform: uppercase; display: inline-flex; gap: 6px; padding: 6px 0; }
-.back:hover { text-decoration: underline; text-underline-offset: 4px; }
-.deckwrap { position: absolute; left: 0; right: 0; top: 78px; bottom: 220px; perspective: 1700px; touch-action: pan-y; cursor: grab; }
-.deckwrap.drag { cursor: grabbing; }
-.deck { position: absolute; inset: 0; transform-style: preserve-3d; }
-.panel { position: absolute; left: 50%; top: 50%; display: block; will-change: transform, opacity; }
-.panel svg { display: block; width: 100%; height: 100%; }
-.fly { position: fixed; z-index: 40; transform-origin: 0 0; pointer-events: none; }
-.fly svg { display: block; width: 100%; height: 100%; }
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
 
-.titleblock { position: absolute; z-index: 20; left: var(--gl); bottom: 96px; max-width: calc(100% - 340px); }
-.titleblock h1 { margin: 0; font: 400 clamp(2.4rem, 6.2vw, 5.6rem)/.9 var(--display); text-transform: uppercase; letter-spacing: -.005em; }
-.titleblock p { margin: 10px 0 0; font: 400 10px/1.2 var(--ui); color: var(--mute); }
-.meta { position: absolute; z-index: 20; right: var(--gr); bottom: 96px; width: 270px; font-size: 10.5px; line-height: 1.4; }
-.meta .row1 { display: flex; gap: 6px; color: var(--mute); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
-.meta .row1 span + span::before { content: "/"; margin-right: 6px; }
-.meta p { margin: 0 0 14px; font-size: 11.5px; line-height: 1.35; }
-.meta dl { display: grid; grid-template-columns: .6fr 1fr 1.2fr; gap: 3px 10px; margin: 0; }
-.meta dt { color: var(--mute); }
-.meta dd { margin: 0; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--ui);
+      -webkit-font-smoothing: antialiased;
+    }
 
-.strip { position: absolute; z-index: 22; left: 50%; bottom: 46px; transform: translateX(-50%); max-width: calc(100% - 2 * max(16px, 5vw)); }
-.thumbs { display: flex; gap: 6px; align-items: flex-end; overflow-x: auto; overflow-y: visible; padding: 22px 6px 4px; scrollbar-width: none; }
-.thumbs::-webkit-scrollbar { display: none; }
-.th { position: relative; flex: none; width: 38px; height: 34px; opacity: .55; transition: opacity .25s, transform .3s cubic-bezier(.2,.7,.2,1); }
-.th svg { display: block; width: 100%; height: 100%; }
-.th:hover, .th:focus-visible { opacity: 1; }
-.th[aria-current="true"] { opacity: 1; transform: translateY(-5px); outline: 1px solid var(--ink); outline-offset: 2px; }
-.th::after { content: attr(data-name); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--paper); font: 500 9px/1 var(--ui); letter-spacing: .06em; padding: 5px 7px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s; }
-.th:hover::after, .th:focus-visible::after { opacity: 1; }
-.adj { position: absolute; z-index: 22; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; font: 500 9px/1 var(--ui); letter-spacing: .06em; white-space: nowrap; }
-.adj button:hover { text-decoration: underline; text-underline-offset: 3px; }
-.adj i { color: var(--mute); font-style: normal; }
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
 
-.bar { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; height: 32px; background: linear-gradient(to top, var(--accent) 0, color-mix(in srgb, var(--accent) 35%, transparent) 40%, transparent 100%); opacity: 0; transition: opacity .6s; pointer-events: none; }
-#app[data-view="project"] .bar { opacity: 1; }
+    :focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 3px;
+    }
 
-.toast { position: absolute; z-index: 50; left: 50%; bottom: 70px; transform: translate(-50%, 10px); background: var(--ink); color: var(--paper); font: 500 11px/1 var(--ui); padding: 10px 14px; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
-.toast.on { opacity: 1; transform: translate(-50%, 0); }
+    #pTitle:focus {
+      outline: none;
+    }
 
-@media (max-width: 720px) {
-  .top .center, .top .hide-s { display: none; }
-  .deckwrap { top: 92px; bottom: 310px; }
-  .titleblock { max-width: 100%; right: var(--gr); bottom: 206px; }
-  .titleblock h1 { font-size: clamp(2.2rem, 12vw, 3.4rem); }
-  .meta { left: var(--gl); right: var(--gr); width: auto; bottom: 108px; }
-  .meta dl { display: none; }
-  .meta p { margin-bottom: 0; }
-  .strip { bottom: 50px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tile .t-in, .th, .toast, .bar { transition: none; }
-}
-html{color-scheme:dark} .field{inset:54px 0 22px}.tagline{width:90%;font-size:clamp(40px,5vw,84px);letter-spacing:-.04em;text-shadow:0 3px 20px #09090b}
-.tagline span{display:block;font:400 13px var(--ui);letter-spacing:0;color:#ccc7d3;margin-top:10px}
-#visit{color:var(--accent);display:inline-block;margin-top:10px;font:500 13px var(--ui);text-underline-offset:4px}
-@media(max-width:720px){.top{grid-template-columns:auto 1fr}.top nav{gap:12px}.top a{font-size:9px}.titleblock{bottom:210px}.deckwrap{bottom:330px}.tagline span{font-size:11px}}
-dialog{width:min(92vw,1080px);background:#111116;color:white;border:0;padding:12px}dialog::backdrop{background:#000e}video{display:block;width:100%;max-height:78dvh}dialog button{float:right;padding:6px 0 12px}
-.preview{display:block;width:100%;height:100%;object-fit:cover;border-radius:5px;outline:1px solid #ffffff30;pointer-events:none}.tile .t-cap{opacity:1;color:#e2e0eb;left:50%;transform:translateX(-50%);letter-spacing:.03em}.th{width:50px}.tile:hover .preview{outline-color:white}@media(max-width:720px){.tile .t-cap{font-size:8px;text-transform:none}.th{width:37px}}
-#directory{width:min(92vw,480px);border-radius:14px;padding:22px}
-#directory h2{font:36px var(--display);margin:0 0 12px}
-#directory .entry{width:100%;display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-top:1px solid #333;font-size:15px}
-.entry small{color:var(--mute)}.entry:hover{color:#ff99cb}
-@media(max-width:720px){.top .center{display:flex}.top{grid-template-columns:auto auto 1fr;gap:8px}.top nav{gap:8px}.top a{letter-spacing:0}.top .center svg{display:none}}
-@media(max-width:360px){.top .mark{display:none}.top{grid-template-columns:auto 1fr}}
-</style></head><body>
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
 
-<div id="app" data-view="index">
-  <header class="top">
-    <a class="mark" href="#index" aria-label="Home, project index">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c.6 5.6 4.9 10.4 11 11-6.1.6-10.4 5.4-11 11-.6-5.6-4.9-10.4-11-11C7.1 11.4 11.4 6.6 12 1Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>
-    </a>
-    <a class="center" id="navIndex" href="#index" aria-haspopup="dialog">
-      <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><rect width="4" height="10" fill="#cfcbd5"/><rect x="6" width="4" height="10" fill="#9b96a3"/><rect x="12" width="4" height="10" fill="#cfcbd5"/></svg><span>Index</span>
-    </a>
-    <nav aria-label="Contact">
-<a href="https://www.instagram.com/peradspera" target="_blank" rel="noopener">@peradspera</a>
-<a href="https://www.instagram.com/shineahj/" target="_blank" rel="noopener">@shineahj</a>
-<a class="cta" href="https://github.com/ahjshine" target="_blank" rel="noopener">GitHub ↗</a>
+    #app {
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px));
+      transition: --accent .9s ease;
+    }
 
+    /* top bar */
+    .top {
+      position: absolute;
+      z-index: 30;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 52px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      pointer-events: none;
+      align-items: center;
+      padding: 0 var(--gr) 0 var(--gl);
+    }
 
-    </nav>
-  </header>
+    .top a,
+    .top button {
+      font: 500 10px/1 var(--ui);
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
 
-  <main>
-    <section class="view" id="indexView" aria-label="Project index">
-      <div class="field" id="field"><div class="stage" id="stage"></div></div>
-      
-<p class="tagline" id="tagline"></p>
-    </section>
+    .top a {
+      pointer-events: auto;
+    }
 
-    <section class="view" id="projectView" aria-label="Project" hidden>
-      <button class="back chrome" id="back" type="button"><span aria-hidden="true">←</span> Back</button>
-      <div class="deckwrap" id="deckWrap"></div>
-      <div class="titleblock chrome" id="titleBlock">
-        <h1 id="pTitle" tabindex="-1"></h1>
-        <p id="pSub"></p><a id="visit" target="_blank" rel="noopener">Open project ↗</a>
-      </div>
-      <aside class="meta chrome" id="meta" aria-label="Project details">
-        <div class="row1"><span id="pCount"></span><span id="pKind"></span></div>
-        <p id="pBlurb"></p>
-        <dl><dt>Year</dt><dt>Type</dt><dt>Platform</dt><dd id="pYear"></dd><dd id="pDisc"></dd><dd id="pCraft"></dd></dl>
-      </aside>
-      <nav class="strip chrome" aria-label="Projects"><div class="thumbs" id="thumbs"></div></nav>
-      <div class="adj chrome" id="adj"></div>
-    </section>
-  </main>
+    .top .mark {
+      display: inline-flex;
+      width: 28px;
+      height: 28px;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
 
-  <div class="bar" id="bar"></div>
-  <div class="toast" id="toast" role="status"></div>
-  <div class="sr" id="live" aria-live="polite"></div>
-  <noscript><p style="position:absolute;z-index:99;left:16px;top:70px;font:14px system-ui">This portfolio needs JavaScript to show its projects.</p></noscript>
-</div>
+    .top .mark svg {
+      width: 18px;
+      height: 18px;
+    }
 
-<dialog id="film" aria-label="Home – STARGAZING Verse"><button id="dismiss">Close ×</button><video playsinline controls preload="none" src="stargazing.mp4"></video></dialog><dialog id="directory" aria-label="Work index"><button id="exitIndex">Close ×</button><h2>Index</h2></dialog>
-<script>
-(() => {
-const PROJECTS=[
-  {
-    "slug": "y2kdigicam",
-    "title": "Y2K Digicam",
-    "url": "https://y2kdigicam.github.io/",
-    "discipline": "Photo editor",
-    "craft": "Web",
-    "blurb": "Give photos and clips the grain and color of an early digital camera, right in your browser.",
-    "accent": "#ff92c8",
-    "year": 2026
-  },
-  {
-    "slug": "my2026inpictures",
-    "title": "My 2026 in Pictures",
-    "url": "https://my2026inpictures.github.io/",
-    "discipline": "Slideshow",
-    "craft": "Web",
-    "blurb": "Turn a year of photos into a slideshow with captions, music and transitions. Your photos stay on your device.",
-    "accent": "#ffac63",
-    "year": 2026
-  },
-  {
-    "slug": "rally",
-    "title": "−34°",
-    "url": "https://ahjshine.github.io/-34/",
-    "discipline": "Racing game",
-    "craft": "Three.js",
-    "blurb": "Race through eight snowy stages after dark. Take on a timed sprint or keep driving in endless mode.",
-    "accent": "#83cbff",
-    "year": 2026
-  },
-  {
-    "slug": "localdock",
-    "title": "LocalDock",
-    "url": "https://localdock.github.io/",
-    "discipline": "Dev tools",
-    "craft": "Windows",
-    "blurb": "Start and stop local servers from the Windows system tray. Check ports, uptime and network addresses at a glance.",
-    "accent": "#bcef79",
-    "year": 2026
-  },
-  {
-    "slug": "ssh-vault",
-    "title": "SSH Vault",
-    "url": "https://getsshvault.github.io/",
-    "discipline": "SSH client",
-    "craft": "Windows",
-    "blurb": "Keep server details and keys in a local encrypted vault. Connect with one click or a short terminal command.",
-    "accent": "#bfabff",
-    "year": 2026
-  }
-];
-const SLIDES=[{name:"Preview",vb:[16,10]},{name:"Inside",vb:[16,10]},{name:"Features",vb:[16,10]},{name:"Details",vb:[16,10]}];
-  /* ===== helpers ===== */
-  const $ = s => document.querySelector(s);
-  const app = $("#app"), indexView = $("#indexView"), projectView = $("#projectView");
-  const field = $("#field"), stage = $("#stage"), deckWrap = $("#deckWrap");
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const D = ms => reduce ? 0 : ms;
-  const pad2 = n => String(n).padStart(2, "0");
-  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const shuffle = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const announce = msg => { $("#live").textContent = ""; setTimeout(() => { $("#live").textContent = msg; }, 30); };
-  let toastT;
-  const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); };
+    .top .center {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--mute);
+    }
 
-function art(p,k){
-return `<img class="preview" alt="" src="${PROJECTS.indexOf(p)}${['','b','c','d'][k]}.jpg">`
-}
-  /* ===== index field ===== */
-  const films=[{title:"Home · STARGAZING Verse",label:"STARGAZING",file:"stargazing",aspect:16/9},{title:"Per Ad Spera",label:"Per Ad Spera",file:"peradspera",aspect:1}];
-  let tiles = [], px = 0, py = 0, tx = 0, ty = 0, firstBuild = true;
-  function buildField() {
-    const W = field.clientWidth, H = field.clientHeight;
-    if (!W || !H) return;
-    const mobile=W<720, cols=mobile?2:3, rows=mobile?5:3,r=rng(11);
-    const defs=PROJECTS.map((_,pi)=>({pi,k:0})).concat(films.map(movie=>({movie,k:0})));
-    const cells=mobile?[[0,0],[1,0],[0,3],[1,3],[.5,4],[0,1],[1,1]]:[[0,0],[1,0],[2,0],[.38,2],[1.62,2],[0,1],[2,1]];
-    const n = Math.min(defs.length, Math.floor(cells.length));
-    stage.textContent = ""; tiles = [];
-    const cw = W / cols, ch = H / rows;
-    for (let i = 0; i < n; i++) {
-      const { pi, k, movie } = defs[i], p = PROJECTS[pi], [c, ro] = cells[i];
-      const asp = movie?.aspect || SLIDES[k].vb[0] / SLIDES[k].vb[1];
-      let th = ch * (.58 + r() * .21), tw = th * asp;
-      if (tw > cw * (mobile?.77:.88)) { tw = cw * (mobile?.77:.88); th = tw / asp; }
-      const cx = (c + .5) * cw + (r() - .5) * cw * (mobile?.05:.14), cy = (ro + .5) * ch + (r() - .5) * ch * .09;
-      const xn = (cx - W / 2) / (W / 2), yn = (cy - H / 2) / (H / 2);
-      const el = document.createElement("button");
-      el.type = "button"; el.className = "tile";
-      el.style.width = tw + "px"; el.style.height = th + "px";
-      if(movie){
-        el.setAttribute("aria-label","Play "+movie.title);
-        el.innerHTML=`<span class="t-in"><video class="preview" muted autoplay loop playsinline src="${movie.file}-preview.mp4"></video></span><span class="t-cap">▶　${movie.label}</span>`;
-        el.onclick=()=>playFilm(movie);
-      }else{
-      el.setAttribute("aria-label", `${p.title}, ${SLIDES[k].name}. Open project`);
-      el.innerHTML = `<span class="t-in">${art(p, k, true)}</span><span class="t-cap">${esc(p.title)}</span>`;
-      el.addEventListener("click", () => openProject(pi, k, el));
+    .top .center[aria-current="page"],
+    .top .center[aria-expanded="true"] {
+      color: var(--ink);
+    }
+
+    .top nav {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .top a.cta {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 9px 12px;
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      flex: none;
+    }
+
+    .top a.cta:hover {
+      background: #fff;
+    }
+
+    .top a.link:hover,
+    .top .center:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* index view */
+    .view {
+      position: absolute;
+      inset: 0;
+    }
+
+    .field {
+      position: absolute;
+      inset: 0;
+      perspective: 1400px;
+      perspective-origin: 50% 50%;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .stage {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      pointer-events: none;
+    }
+
+    .tile {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: block;
+      will-change: transform;
+      pointer-events: auto;
+    }
+
+    .tile .t-in {
+      display: block;
+      width: 100%;
+      height: 100%;
+      transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .tile:hover .t-in,
+    .tile:focus-visible .t-in {
+      transform: scale(1.07) translateZ(30px);
+    }
+
+    .tile svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .tile .t-cap {
+      position: absolute;
+      left: 0;
+      top: 100%;
+      margin-top: 8px;
+      font: 500 9px/1 var(--ui);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity .25s;
+    }
+
+    .tile:hover .t-cap,
+    .tile:focus-visible .t-cap {
+      opacity: 1;
+    }
+
+    .tagline {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(24ch, 70vw);
+      margin: 0;
+      text-align: center;
+      font: 400 clamp(1.15rem, 1.6vw, 1.5rem)/1.12 var(--display);
+      text-wrap: balance;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .tagline small {
+      display: block;
+      margin-bottom: 12px;
+      font: 500 9px/1 var(--ui);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--mute);
+    }
+
+    /* project view */
+    .back {
+      position: absolute;
+      z-index: 25;
+      left: var(--gl);
+      top: 58px;
+      font: 500 10px/1 var(--ui);
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      display: inline-flex;
+      gap: 6px;
+      padding: 6px 0;
+    }
+
+    .back:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .deckwrap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 88px;
+      bottom: 220px;
+      perspective: 1700px;
+      touch-action: pan-y;
+      cursor: grab;
+    }
+
+    .deckwrap.drag {
+      cursor: grabbing;
+    }
+
+    .deck {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+    }
+
+    .panel {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      display: block;
+      will-change: transform, opacity;
+    }
+
+    .panel svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .fly {
+      position: fixed;
+      z-index: 40;
+      transform-origin: 0 0;
+      pointer-events: none;
+    }
+
+    .fly svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .titleblock {
+      position: absolute;
+      z-index: 20;
+      left: var(--gl);
+      bottom: 96px;
+      max-width: calc(100% - 340px);
+    }
+
+    .titleblock h1 {
+      margin: 0;
+      font: 400 clamp(2.4rem, 6.2vw, 5.6rem)/.9 var(--display);
+      text-transform: uppercase;
+      letter-spacing: -.005em;
+    }
+
+    .titleblock p {
+      margin: 10px 0 0;
+      font: 400 10px/1.2 var(--ui);
+      color: var(--mute);
+    }
+
+    .meta {
+      position: absolute;
+      z-index: 20;
+      right: var(--gr);
+      bottom: 96px;
+      width: 270px;
+      font-size: 10.5px;
+      line-height: 1.4;
+    }
+
+    .meta .row1 {
+      display: flex;
+      gap: 6px;
+      color: var(--mute);
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meta .row1 span+span::before {
+      content: "/";
+      margin-right: 6px;
+    }
+
+    .meta p {
+      margin: 0 0 14px;
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+
+    .meta dl {
+      display: grid;
+      grid-template-columns: .6fr 1fr 1.2fr;
+      gap: 3px 10px;
+      margin: 0;
+    }
+
+    .meta dt {
+      color: var(--mute);
+    }
+
+    .meta dd {
+      margin: 0;
+    }
+
+    .strip {
+      position: absolute;
+      z-index: 22;
+      left: 50%;
+      bottom: 46px;
+      transform: translateX(-50%);
+      max-width: calc(100% - 2 * max(16px, 5vw));
+    }
+
+    .thumbs {
+      display: flex;
+      gap: 6px;
+      align-items: flex-end;
+      overflow-x: auto;
+      overflow-y: visible;
+      padding: 22px 6px 4px;
+      scrollbar-width: none;
+    }
+
+    .thumbs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .th {
+      position: relative;
+      flex: none;
+      width: 38px;
+      height: 34px;
+      opacity: .55;
+      transition: opacity .25s, transform .3s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .th svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .th:hover,
+    .th:focus-visible {
+      opacity: 1;
+    }
+
+    .th[aria-current="true"] {
+      opacity: 1;
+      transform: translateY(-5px);
+      outline: 1px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .th::after {
+      content: attr(data-name);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: var(--paper);
+      font: 500 9px/1 var(--ui);
+      letter-spacing: .06em;
+      padding: 5px 7px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+    }
+
+    .th:hover::after,
+    .th:focus-visible::after {
+      opacity: 1;
+    }
+
+    .adj {
+      position: absolute;
+      z-index: 22;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      max-width: calc(100% - var(--gl) - var(--gr));
+      font: 500 9px/1.2 var(--ui);
+      letter-spacing: .06em;
+      white-space: nowrap;
+    }
+
+    .adj button {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 42vw;
+    }
+
+    .adj button:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .adj i {
+      color: var(--mute);
+      font-style: normal;
+      flex: none;
+    }
+
+    .bar {
+      position: absolute;
+      z-index: 10;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 32px;
+      background: linear-gradient(to top, var(--accent) 0, color-mix(in srgb, var(--accent) 35%, transparent) 40%, transparent 100%);
+      opacity: 0;
+      transition: opacity .6s;
+      pointer-events: none;
+    }
+
+    #app[data-view="project"] .bar {
+      opacity: 1;
+    }
+
+    .toast {
+      position: absolute;
+      z-index: 50;
+      left: 50%;
+      bottom: 70px;
+      transform: translate(-50%, 10px);
+      background: var(--ink);
+      color: var(--paper);
+      font: 500 11px/1 var(--ui);
+      padding: 10px 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s, transform .25s;
+    }
+
+    .toast.on {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 900px) and (min-width: 721px) {
+      .titleblock {
+        bottom: 118px;
+        max-width: calc(100% - 310px);
       }
-      stage.appendChild(el);
-      tiles.push({ el, x: cx - tw / 2, y: cy - th / 2, z: -(Math.abs(xn) + Math.abs(yn)) * 90 + (r() - .5) * 200,
-        ry: -xn * 34 + (r() - .5) * 10, rx: yn * 9 + (r() - .5) * 6, rz: (r() - .5) * 4, ph: r() * 6.28 });
-      if (firstBuild && !reduce) el.firstChild.animate([{ opacity: 0, transform: "scale(.82)" }, { opacity: 1, transform: "scale(1)" }],
-        { duration: 700, delay: 60 + i * 35, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" });
+
+      .meta {
+        bottom: 118px;
+        width: 245px;
+      }
+
+      .deckwrap {
+        bottom: 250px;
+      }
     }
-    firstBuild = false;
-    draw(0);
-  }
-  function draw(t) {
-    for (const o of tiles) {
-      const k = clamp((o.z + 300) / 340, 0, 1);
-      const ox = -px * (6 + k * 30), oy = -py * (4 + k * 20);
-      const dx = reduce ? 0 : Math.sin(t * .00035 + o.ph) * 5, dy = reduce ? 0 : Math.cos(t * .0003 + o.ph) * 4;
-      o.el.style.transform = `translate3d(${o.x + ox + dx}px,${o.y + oy + dy}px,${o.z}px) rotateY(${o.ry + px * 4}deg) rotateX(${o.rx - py * 3}deg) rotateZ(${o.rz}deg)`;
+
+    @media (max-width: 720px) {
+      .top .hide-s {
+        display: none;
+      }
+
+      #projectView:not([hidden]) {
+        display: flex;
+        flex-direction: column;
+        padding: 58px var(--gr) max(14px, env(safe-area-inset-bottom, 0px)) var(--gl);
+        gap: 10px;
+      }
+
+      #projectView .back {
+        position: static;
+        align-self: flex-start;
+        flex: none;
+        padding: 4px 0;
+      }
+
+      #projectView .deckwrap {
+        position: relative;
+        inset: auto;
+        flex: 1 1 auto;
+        min-height: 150px;
+        width: calc(100% + var(--gl) + var(--gr));
+        margin-left: calc(-1 * var(--gl));
+        margin-right: calc(-1 * var(--gr));
+      }
+
+      #projectView .titleblock {
+        position: static;
+        max-width: 100%;
+        flex: none;
+      }
+
+      #projectView .titleblock h1 {
+        font-size: clamp(2rem, 10.5vw, 3.1rem);
+        line-height: .94;
+        overflow-wrap: anywhere;
+      }
+
+      #projectView .titleblock p {
+        margin-top: 6px;
+      }
+
+      #projectView .titleblock #visit {
+        margin-top: 6px;
+        font-size: 12px;
+      }
+
+      #projectView .meta {
+        position: static;
+        width: 100%;
+        flex: none;
+      }
+
+      #projectView .meta .row1 {
+        margin-bottom: 4px;
+      }
+
+      #projectView .meta dl {
+        display: none;
+      }
+
+      #projectView .meta p {
+        margin-bottom: 0;
+        font-size: 11px;
+        line-height: 1.38;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      #projectView .strip {
+        position: static;
+        transform: none;
+        max-width: 100%;
+        width: 100%;
+        flex: none;
+        display: flex;
+        justify-content: center;
+      }
+
+      #projectView .thumbs {
+        padding: 8px 4px 4px;
+      }
+
+      #projectView .th::after {
+        display: none;
+      }
+
+      #projectView .adj {
+        position: static;
+        transform: none;
+        max-width: 100%;
+        width: 100%;
+        justify-content: center;
+        flex: none;
+        padding-top: 2px;
+      }
     }
-  }
-  function tick(t) {
-    requestAnimationFrame(tick);
-    if (app.dataset.view !== "index" || reduce) return;
-    px += (tx - px) * .06; py += (ty - py) * .06;
-    draw(t);
-  }
-  indexView.addEventListener("pointermove", e => {
-    const r = field.getBoundingClientRect();
-    tx = ((e.clientX - r.left) / r.width - .5) * 2; ty = ((e.clientY - r.top) / r.height - .5) * 2;
-  });
 
-  /* ===== project view: deck ===== */
-  let deck = null, cur = { pi: 0, si: 0 }, busy = false, lastTile = null, suppress = null;
+    @media (prefers-reduced-motion: reduce) {
 
-  function mountDeck(pi, si) {
-    const p = PROJECTS[pi], el = document.createElement("div");
-    el.className = "deck";
-    const panels = SLIDES.map((s, k) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "panel"; b.dataset.k = k;
-      b.setAttribute("aria-label", `${s.name}, image ${k + 1} of ${SLIDES.length}`);
-      b.innerHTML = art(p, k);
-      b.addEventListener("click", onPanelClick);
-      el.appendChild(b); return b;
-    });
-    deckWrap.appendChild(el);
-    const d = { el, panels, pi, pos: si, target: si, sizes: [], centers: [], raf: 0 };
-    layoutDeck(d); renderDeck(d);
-    return d;
-  }
-  function layoutDeck(d) {
-    const w = deckWrap.clientWidth, h = deckWrap.clientHeight;
-    const maxH = Math.min(h * .96, 620), maxW = w * (w < 720 ? .84 : .6), gap = Math.max(24, w * .03);
-    d.sizes = SLIDES.map(s => { const a = s.vb[0] / s.vb[1]; let ph = maxH, pw = ph * a; if (pw > maxW) { pw = maxW; ph = pw / a; } return [pw, ph]; });
-    d.centers = []; let x = 0;
-    d.sizes.forEach((s, k) => { if (k) x += d.sizes[k - 1][0] / 2 + gap + s[0] / 2; d.centers.push(x); });
-    d.panels.forEach((el, k) => { const [pw, ph] = d.sizes[k]; el.style.width = pw + "px"; el.style.height = ph + "px"; el.style.marginLeft = -pw / 2 + "px"; el.style.marginTop = -ph / 2 + "px"; });
-  }
-  function centerAt(d, pos) {
-    const n = d.centers.length, i = clamp(Math.floor(pos), 0, n - 2);
-    return d.centers[i] + (d.centers[i + 1] - d.centers[i]) * (pos - i);
-  }
-  function renderDeck(d) {
-    const c0 = centerAt(d, d.pos);
-    d.panels.forEach((el, k) => {
-      const o = k - d.pos, ao = Math.abs(o);
-      const x = (d.centers[k] - c0) * .86, z = -Math.min(ao, 3) * 170, ry = clamp(-o * 30, -58, 58), sc = 1 - Math.min(ao, 3) * .05;
-      const op = ao < .01 ? 1 : clamp(1 - ao * .62, 0, 1);
-      el.style.transform = `translate3d(${x}px,0,${z}px) rotateY(${ry}deg) scale(${sc})`;
-      el.style.opacity = op.toFixed(3);
-      el.style.visibility = op < .01 ? "hidden" : "";
-      el.style.pointerEvents = ao > 1.6 ? "none" : "";
-      el.tabIndex = ao > 1.6 ? -1 : 0;
-    });
-  }
-  function kick(d) {
-    if (d.raf) return;
-    const step = () => {
-      const diff = d.target - d.pos;
-      if (reduce || Math.abs(diff) < .002) { d.pos = d.target; d.raf = 0; renderDeck(d); return; }
-      d.pos += diff * .14; renderDeck(d); d.raf = requestAnimationFrame(step);
-    };
-    d.raf = requestAnimationFrame(step);
-  }
-  let dragged = false;
-  function onPanelClick(e) {
-    if (dragged) return;
-    const k = +e.currentTarget.dataset.k;
-    if (k !== cur.si && deck && !busy) { cur.si = k; deck.target = k; kick(deck); updateLabel(); announceSlide(); }
-  }
-  function announceSlide() { announce(`${PROJECTS[cur.pi].title}, ${SLIDES[cur.si].name}, image ${cur.si + 1} of ${SLIDES.length}`); }
-  function go(delta) {
-    if (busy || !deck) return;
-    const n = SLIDES.length, ns = cur.si + delta;
-    if (ns >= 0 && ns < n) { cur.si = ns; deck.target = ns; kick(deck); updateLabel(); announceSlide(); return; }
-    const dir = delta > 0 ? 1 : -1;
-    switchProject((cur.pi + dir + PROJECTS.length) % PROJECTS.length, dir > 0 ? 0 : n - 1, dir);
-  }
-  // drag / swipe
-  let drag = null;
-  deckWrap.addEventListener("pointerdown", e => {
-    if (!deck || busy) return;
-    drag = { x: e.clientX, pos: deck.pos, id: e.pointerId, moved: false };
-  });
-  deckWrap.addEventListener("pointermove", e => {
-    if (!drag || !deck) return;
-    const dx = e.clientX - drag.x;
-    if (!drag.moved && Math.abs(dx) > 7) { drag.moved = true; dragged = true; deckWrap.classList.add("drag"); try { deckWrap.setPointerCapture(drag.id); } catch (_) {} }
-    if (drag.moved) { const step = Math.max(240, (deck.centers[1] || 500) * .86); deck.pos = clamp(drag.pos - dx / step, -.4, SLIDES.length - .6); deck.target = deck.pos; renderDeck(deck); }
-  });
-  const endDrag = () => {
-    if (!drag) return;
-    const was = drag.moved; drag = null; deckWrap.classList.remove("drag");
-    if (was && deck) {
-      const t = clamp(Math.round(deck.pos), 0, SLIDES.length - 1);
-      if (t !== cur.si) { cur.si = t; updateLabel(); announceSlide(); }
-      deck.target = t; kick(deck);
-      setTimeout(() => { dragged = false; }, 60);
+      .tile .t-in,
+      .th,
+      .toast,
+      .bar,
+      dialog#directory,
+      dialog#directory .entry,
+      dialog#film {
+        transition: none !important;
+        animation: none !important;
+      }
     }
-  };
-  deckWrap.addEventListener("pointerup", endDrag);
-  deckWrap.addEventListener("pointercancel", endDrag);
-  // wheel / trackpad: one gesture = one step
-  let wAcc = 0, wLock = 0, wT;
-  projectView.addEventListener("wheel", e => {
-    const v = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    wAcc += v; clearTimeout(wT); wT = setTimeout(() => { wAcc = 0; }, 160);
-    const now = performance.now();
-    if (Math.abs(wAcc) > 50 && now > wLock) { go(wAcc > 0 ? 1 : -1); wLock = now + 520; wAcc = 0; }
-  }, { passive: true });
 
-  /* ===== chrome (text, strip, accent) ===== */
-  const thumbs = $("#thumbs");
-  PROJECTS.forEach((p, pi) => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "th"; b.dataset.name = p.title;
-    b.setAttribute("aria-label", `Open ${p.title}`);
-    b.innerHTML = art(p, 0, true);
-    b.addEventListener("click", () => { if (pi !== cur.pi) switchProject(pi, 0, pi > cur.pi ? 1 : -1); });
-    thumbs.appendChild(b);
-  });
-  function setActive(pi) {
-    [...thumbs.children].forEach((b, i) => b.setAttribute("aria-current", i === pi ? "true" : "false"));
-    const b = thumbs.children[pi];
-    thumbs.scrollTo({ left: b.offsetLeft - thumbs.clientWidth / 2 + b.offsetWidth / 2, behavior: reduce ? "auto" : "smooth" });
-    const prev = PROJECTS[(pi - 1 + PROJECTS.length) % PROJECTS.length], next = PROJECTS[(pi + 1) % PROJECTS.length];
-    const adj = $("#adj"); adj.textContent = "";
-    const mk = (txt, to, dir) => { const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = txt; b2.addEventListener("click", () => switchProject(to, 0, dir)); return b2; };
-    const sep = document.createElement("i"); sep.textContent = "·";
-    adj.append(mk("← " + prev.title, (pi - 1 + PROJECTS.length) % PROJECTS.length, -1), sep, mk(next.title + " →", (pi + 1) % PROJECTS.length, 1));
-  }
-  function updateLabel() { $("#pKind").textContent = `${SLIDES[cur.si].name} · ${cur.si + 1}/${SLIDES.length}`; }
-  function setChrome(pi, si, animate) {
-    const p = PROJECTS[pi];
-    $("#visit").href=p.url; $("#pTitle").textContent = p.title; $("#pTitle").style.fontSize=pi===1?"clamp(23px,4vw,56px)":""; $("#pSub").textContent = `${p.discipline} — ${p.year}`;
-    $("#pCount").textContent = `${pad2(pi + 1)} / ${pad2(PROJECTS.length)}`;
-    $("#pBlurb").textContent = p.blurb; $("#pYear").textContent = p.year; $("#pDisc").textContent = p.discipline; $("#pCraft").textContent = p.craft;
-    updateLabel(); setActive(pi); app.style.setProperty("--accent", p.accent);
-    if (animate) ["#titleBlock", "#meta"].forEach(s => $(s).animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(500), delay: D(220), fill: "backwards" }));
-    document.title = `${p.title} · Shine Ahuja`;
-    announce(`${p.title}, project ${pi + 1} of ${PROJECTS.length}. ${SLIDES[si].name}, image ${si + 1} of ${SLIDES.length}`);
-  }
-  function setHash(h) { suppress = h; if (location.hash.slice(1) !== h) location.hash = h; else suppress = null; }
-
-  /* ===== transitions ===== */
-  const EASE = "cubic-bezier(.7,0,.2,1)";
-  function openProject(pi, si, tile) {
-    if (busy) return; busy = true; lastTile = tile || null;
-    const tin = tile && tile.querySelector(".t-in"), tr = tin && !reduce ? tin.getBoundingClientRect() : null;
-    cur = { pi, si };
-    app.dataset.view = "project"; projectView.hidden = false; $("#navIndex").removeAttribute("aria-current");
-    deck = mountDeck(pi, si); setChrome(pi, si, false);
-    setHash(PROJECTS[pi].slug);
-    document.querySelectorAll("#projectView .chrome").forEach(el => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(500), delay: D(tr ? 450 : 100), fill: "backwards" }));
-    indexView.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(1.08)" }], { duration: D(tr ? 650 : 300), easing: "ease-in", fill: "forwards" })
-      .onfinish = () => { indexView.hidden = true; indexView.getAnimations().forEach(a => a.cancel()); };
-    const hero = deck.panels[si];
-    if (tr) {
-      const pr = hero.getBoundingClientRect(); hero.style.visibility = "hidden";
-      deck.panels.forEach(el => { if (el !== hero) el.animate([{ opacity: 0 }, { opacity: +el.style.opacity || 0 }], { duration: D(600), delay: D(500), fill: "backwards" }); });
-      const fly = document.createElement("div"); fly.className = "fly";
-      Object.assign(fly.style, { left: pr.left + "px", top: pr.top + "px", width: pr.width + "px", height: pr.height + "px" });
-      fly.innerHTML = art(PROJECTS[pi], si); document.body.appendChild(fly);
-      fly.animate([{ transform: `translate(${tr.left - pr.left}px,${tr.top - pr.top}px) scale(${tr.width / pr.width},${tr.height / pr.height})` }, { transform: "none" }], { duration: D(850), easing: EASE })
-        .onfinish = () => { fly.remove(); hero.style.visibility = ""; busy = false; $("#pTitle").focus({ preventScroll: true }); };
-    } else {
-      hero.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(400) }).onfinish = () => { busy = false; };
+    html {
+      color-scheme: dark
     }
-  }
-  function closeProject() {
-    if (busy || app.dataset.view !== "project") return; busy = true;
-    app.dataset.view = "index"; indexView.hidden = false; 
-    document.title = "Shine Ahuja";
-    indexView.animate([{ opacity: 0, transform: "scale(.94)" }, { opacity: 1, transform: "scale(1)" }], { duration: D(750), easing: "cubic-bezier(.2,.7,.2,1)" });
-    projectView.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D(350), fill: "forwards" }).onfinish = () => {
-      projectView.hidden = true; projectView.getAnimations().forEach(a => a.cancel());
-      if (deck) { cancelAnimationFrame(deck.raf); deck.el.remove(); deck = null; }
-      busy = false;
-      if (lastTile && lastTile.isConnected) lastTile.focus({ preventScroll: true });
-    };
-    setHash("index"); announce("Project index");
-  }
-  function switchProject(npi, nsi, dir) {
-    if (busy || !deck || app.dataset.view !== "project") return; busy = true;
-    const old = deck; cur = { pi: npi, si: nsi };
-    old.el.style.pointerEvents = "none";
-    deck = mountDeck(npi, nsi); setChrome(npi, nsi, true); setHash(PROJECTS[npi].slug);
-    const t = D(780);
-    old.el.animate([{ transform: "translate3d(0,0,0) rotateY(0)", opacity: 1 }, { transform: `translate3d(${-dir * 38}%,0,-300px) rotateY(${dir * 40}deg)`, opacity: 0 }], { duration: t, easing: EASE, fill: "forwards" })
-      .onfinish = () => { cancelAnimationFrame(old.raf); old.el.remove(); };
-    deck.el.animate([{ transform: `translate3d(${dir * 38}%,0,-300px) rotateY(${-dir * 40}deg)`, opacity: 0 }, { transform: "translate3d(0,0,0) rotateY(0)", opacity: 1 }], { duration: t, easing: EASE })
-      .onfinish = () => { busy = false; };
-  }
 
-  /* ===== routing, keys, misc ===== */
-  function route() {
-    const h = location.hash.slice(1), pi = PROJECTS.findIndex(p => p.slug === h);
-    if (pi >= 0) { if (app.dataset.view === "project") { if (cur.pi !== pi) switchProject(pi, 0, pi > cur.pi ? 1 : -1); } else openProject(pi, 0, null); }
-    else if (app.dataset.view === "project") closeProject();
-  }
-  addEventListener("hashchange", () => { if (suppress === location.hash.slice(1)) { suppress = null; return; } route(); });
-  $("#back").addEventListener("click", closeProject);
-  const directory=$("#directory");
-  $("#navIndex").onclick=e=>{e.preventDefault();directory.showModal()};
-  $("#exitIndex").onclick=()=>directory.close();
-  [...PROJECTS,...films].forEach((item,i)=>{
-    const row=document.createElement("button");
-    row.className="entry";
-    row.innerHTML=`<span>${esc(item.title)}</span><small>${item.file?"Film":item.discipline} ↗</small>`;
-    row.onclick=()=>{
-      directory.close();
-      if(item.file)return playFilm(item);
-      function select(){if(busy)return requestAnimationFrame(select);
-        if(app.dataset.view==="index")openProject(i,0,null);
-        else if(i!==cur.pi)switchProject(i,0,i>cur.pi?1:-1);
-      }select();
-    };
-    directory.append(row);
-  });
-  document.querySelector(".mark").addEventListener("click", e => { e.preventDefault(); closeProject(); });
-  addEventListener("keydown", e => {
-    if (document.querySelector("dialog[open]") || app.dataset.view !== "project" || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
-    else if (e.key === "ArrowDown") { e.preventDefault(); if (!busy) switchProject((cur.pi + 1) % PROJECTS.length, 0, 1); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); if (!busy) switchProject((cur.pi - 1 + PROJECTS.length) % PROJECTS.length, 0, -1); }
-    else if (e.key === "Escape" || e.key === "Backspace") { e.preventDefault(); closeProject(); }
-  });
-$("#tagline").innerHTML = `<small>Selected work · 2026</small>Shine Ahuja<span>Computer science undergraduate</span>`;
+    .field {
+      inset: 54px 0 22px
+    }
+
+    .tagline {
+      width: min(90%, 16ch);
+      font-size: clamp(34px, 5vw, 84px);
+      line-height: .98;
+      letter-spacing: -.04em;
+      text-shadow: 0 3px 22px #09090b, 0 0 42px #0c0c10e6
+    }
+
+    .tagline span {
+      display: block;
+      font: 400 13px/1.3 var(--ui);
+      letter-spacing: 0;
+      color: #ccc7d3;
+      margin-top: 10px
+    }
+
+    #visit {
+      color: var(--accent);
+      display: inline-block;
+      margin-top: 10px;
+      font: 500 13px var(--ui);
+      text-underline-offset: 4px
+    }
+
+    @media(max-width:720px) {
+      .top {
+        grid-template-columns: auto auto 1fr;
+        gap: 8px
+      }
+
+      .top .center {
+        display: flex
+      }
+
+      .top .center svg {
+        display: none
+      }
+
+      .top nav {
+        gap: 10px
+      }
+
+      .top a {
+        font-size: 9px;
+        letter-spacing: .04em
+      }
+
+      .top a.cta {
+        padding: 7px 9px
+      }
+
+      .tagline {
+        width: min(92vw, 18ch);
+        font-size: clamp(28px, 8.5vw, 44px);
+        line-height: 1;
+        padding: 6px 10px
+      }
+
+      .tagline small {
+        margin-bottom: 8px;
+        font-size: 8px
+      }
+
+      .tagline span {
+        font-size: 11px;
+        margin-top: 6px
+      }
+
+      .field {
+        inset: 54px 0 18px
+      }
+    }
+
+    @media(max-width:420px) {
+      .top {
+        gap: 6px;
+        padding: 0 12px
+      }
+
+      .top .mark {
+        width: 22px;
+        height: 22px
+      }
+
+      .top .mark svg {
+        width: 15px;
+        height: 15px
+      }
+
+      .top nav {
+        gap: 7px
+      }
+
+      .top a {
+        font-size: 8.5px;
+        letter-spacing: .01em
+      }
+
+      .top a.cta {
+        padding: 6px 8px
+      }
+    }
+
+    @media(max-width:360px) {
+      .top .mark {
+        display: none
+      }
+
+      .top {
+        grid-template-columns: auto 1fr
+      }
+    }
+
+    /* ===== Film dialog ===== */
+    dialog#film {
+      width: min(92vw, 1080px);
+      max-height: 92dvh;
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      border-radius: 0;
+      padding: 14px 16px 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 80px #000c
+    }
+
+    dialog#film[open] {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: dlgFade .28s cubic-bezier(.22, 1, .36, 1)
+    }
+
+    dialog#film::backdrop {
+      background: #09090be6;
+      backdrop-filter: blur(6px);
+      animation: bdFade .26s ease
+    }
+
+    dialog#film .dlg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule)
+    }
+
+    dialog#film .dlg-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0
+    }
+
+    dialog#film .dlg-title {
+      font: 400 clamp(1.25rem, 2.4vw, 1.9rem)/1 var(--display);
+      text-transform: uppercase;
+      letter-spacing: -.005em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    dialog#film .dlg-kicker {
+      font: 500 9px/1 var(--ui);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--mute);
+      white-space: nowrap;
+      flex: none
+    }
+
+    dialog#film .dlg-close {
+      font: 500 10px/1 var(--ui);
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--mute);
+      padding: 6px 2px;
+      flex: none;
+      white-space: nowrap
+    }
+
+    dialog#film .dlg-close:hover,
+    dialog#film .dlg-close:focus-visible {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 4px
+    }
+
+    dialog#film video {
+      display: block;
+      width: 100%;
+      max-height: calc(82dvh - 108px);
+      background: #000;
+      object-fit: contain
+    }
+
+    dialog#film .film-adj {
+      position: static;
+      transform: none;
+      justify-content: center;
+      max-width: 100%;
+      width: 100%;
+      padding-top: 2px;
+      font: 500 9px/1.2 var(--ui);
+      letter-spacing: .06em;
+      color: var(--mute)
+    }
+
+    dialog#film .film-adj button {
+      color: var(--ink);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 42%
+    }
+
+    dialog#film .film-adj button:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px
+    }
+
+    /* ===== Index dialog (matches base editorial design system) ===== */
+    dialog#directory {
+      --dir-accent: var(--ink);
+      width: min(92vw, 540px);
+      max-height: min(86dvh, 720px);
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      border-radius: 0;
+      padding: 0;
+      overflow: hidden;
+      box-shadow: 0 28px 90px #000d;
+      opacity: 0;
+      transform: translate3d(0, -14px, 0) scale(.985);
+      transition: opacity .28s cubic-bezier(.22, 1, .36, 1), transform .32s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    dialog#directory[open] {
+      display: flex;
+      flex-direction: column
+    }
+
+    dialog#directory.in {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1)
+    }
+
+    dialog#directory::backdrop {
+      background: #09090be0;
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      transition: opacity .26s ease
+    }
+
+    dialog#directory.in::backdrop {
+      opacity: 1
+    }
+
+    dialog#directory .dir-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 24px 16px;
+      border-bottom: 1px solid var(--rule);
+      flex: none
+    }
+
+    dialog#directory .dir-heading small {
+      display: block;
+      margin-bottom: 8px;
+      font: 500 9px/1 var(--ui);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--mute)
+    }
+
+    dialog#directory h2 {
+      font: 400 clamp(2rem, 5vw, 2.75rem)/.9 var(--display);
+      text-transform: uppercase;
+      letter-spacing: -.005em;
+      margin: 0
+    }
+
+    dialog#directory .dlg-close {
+      font: 500 10px/1 var(--ui);
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--mute);
+      padding: 6px 0;
+      white-space: nowrap;
+      flex: none;
+      align-self: flex-start
+    }
+
+    dialog#directory .dlg-close:hover,
+    dialog#directory .dlg-close:focus-visible {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 4px
+    }
+
+    dialog#directory .dir-list {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 4px 24px 18px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--rule) transparent
+    }
+
+    dialog#directory .entry {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: baseline;
+      padding: 15px 0;
+      border-top: 1px solid var(--rule);
+      text-align: left;
+      color: var(--ink);
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
+      transition: opacity .28s cubic-bezier(.22, 1, .36, 1), transform .28s cubic-bezier(.22, 1, .36, 1), color .2s ease, border-color .2s ease;
+    }
+
+    dialog#directory .entry:first-child {
+      border-top: 0
+    }
+
+    dialog#directory.in .entry {
+      opacity: 1;
+      transform: translate3d(0, 0, 0)
+    }
+
+    dialog#directory .entry .e-num {
+      font: 500 9px/1 var(--ui);
+      letter-spacing: .08em;
+      color: var(--mute);
+      font-variant-numeric: tabular-nums
+    }
+
+    dialog#directory .entry .e-title {
+      font: 400 clamp(1.25rem, 3vw, 1.55rem)/1.08 var(--display);
+      letter-spacing: -.005em;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: transform .24s cubic-bezier(.22, 1, .36, 1)
+    }
+
+    dialog#directory .entry small {
+      font: 500 9px/1 var(--ui);
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--mute);
+      white-space: nowrap;
+      transition: color .2s ease
+    }
+
+    dialog#directory .entry:hover,
+    dialog#directory .entry:focus-visible {
+      color: var(--entry-accent, var(--ink));
+      outline: none
+    }
+
+    dialog#directory .entry:hover .e-title,
+    dialog#directory .entry:focus-visible .e-title {
+      transform: translateX(4px)
+    }
+
+    dialog#directory .entry:hover small,
+    dialog#directory .entry:focus-visible small {
+      color: var(--entry-accent, var(--ink))
+    }
+
+    dialog#directory .entry:focus-visible {
+      box-shadow: inset 0 -1px 0 var(--entry-accent, var(--ink))
+    }
+
+    dialog#directory .dir-bar {
+      height: 2px;
+      flex: none;
+      background: var(--dir-accent);
+      opacity: .85;
+      transition: background-color .35s ease
+    }
+
+    @keyframes dlgFade {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0) scale(.985)
+      }
+
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1)
+      }
+    }
+
+    @keyframes bdFade {
+      from {
+        opacity: 0
+      }
+
+      to {
+        opacity: 1
+      }
+    }
+
+    .preview {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 5px;
+      outline: 1px solid #ffffff30;
+      pointer-events: none
+    }
+
+    .tile .t-cap {
+      opacity: 1;
+      color: #e2e0eb;
+      left: 50%;
+      transform: translateX(-50%);
+      letter-spacing: .03em;
+      max-width: 118%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .th {
+      width: 50px
+    }
+
+    .tile:hover .preview {
+      outline-color: white
+    }
+
+    @media(max-width:720px) {
+      .tile .t-cap {
+        font-size: 8px;
+        letter-spacing: .01em;
+        text-transform: none;
+        margin-top: 5px;
+        max-width: 108%
+      }
+
+      .th {
+        width: 37px;
+        height: 28px
+      }
+
+      dialog#directory .dir-head {
+        padding: 18px 18px 14px
+      }
+
+      dialog#directory .dir-list {
+        padding: 2px 18px 14px
+      }
+
+      dialog#directory .entry {
+        grid-template-columns: 22px minmax(0, 1fr) auto;
+        gap: 8px;
+        padding: 13px 0
+      }
+
+      dialog#film {
+        width: 96vw;
+        padding: 12px
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="app" data-view="index">
+    <header class="top">
+      <a class="mark" href="#index" aria-label="Home, project index">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 1c.6 5.6 4.9 10.4 11 11-6.1.6-10.4 5.4-11 11-.6-5.6-4.9-10.4-11-11C7.1 11.4 11.4 6.6 12 1Z"
+            fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+          <circle cx="12" cy="12" r="1.8" fill="currentColor" />
+        </svg>
+      </a>
+      <a class="center" id="navIndex" href="#index" aria-haspopup="dialog" aria-expanded="false">
+        <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true">
+          <rect width="4" height="10" fill="#cfcbd5" />
+          <rect x="6" width="4" height="10" fill="#9b96a3" />
+          <rect x="12" width="4" height="10" fill="#cfcbd5" />
+        </svg><span>Index</span>
+      </a>
+      <nav aria-label="Contact">
+        <a href="https://www.instagram.com/peradspera" target="_blank" rel="noopener">@peradspera</a>
+        <a href="https://www.instagram.com/shineahj/" target="_blank" rel="noopener">@shineahj</a>
+        <a class="cta" href="https://github.com/ahjshine" target="_blank" rel="noopener">GitHub ↗</a>
 
 
+      </nav>
+    </header>
 
+    <main>
+      <section class="view" id="indexView" aria-label="Project index">
+        <div class="field" id="field">
+          <div class="stage" id="stage"></div>
+        </div>
 
+        <p class="tagline" id="tagline"></p>
+      </section>
 
+      <section class="view" id="projectView" aria-label="Project" hidden>
+        <button class="back chrome" id="back" type="button"><span aria-hidden="true">←</span> Back</button>
+        <div class="deckwrap" id="deckWrap"></div>
+        <div class="titleblock chrome" id="titleBlock">
+          <h1 id="pTitle" tabindex="-1"></h1>
+          <p id="pSub"></p><a id="visit" target="_blank" rel="noopener">Open project ↗</a>
+        </div>
+        <aside class="meta chrome" id="meta" aria-label="Project details">
+          <div class="row1"><span id="pCount"></span><span id="pKind"></span></div>
+          <p id="pBlurb"></p>
+          <dl>
+            <dt>Year</dt>
+            <dt>Type</dt>
+            <dt>Platform</dt>
+            <dd id="pYear"></dd>
+            <dd id="pDisc"></dd>
+            <dd id="pCraft"></dd>
+          </dl>
+        </aside>
+        <nav class="strip chrome" aria-label="Projects">
+          <div class="thumbs" id="thumbs"></div>
+        </nav>
+        <div class="adj chrome" id="adj"></div>
+      </section>
+    </main>
 
+    <div class="bar" id="bar"></div>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="sr" id="live" aria-live="polite"></div>
+    <noscript>
+      <p style="position:absolute;z-index:99;left:16px;top:70px;font:14px system-ui">This portfolio needs JavaScript to
+        show its projects.</p>
+    </noscript>
+  </div>
 
+  <dialog id="film" aria-label="Home – STARGAZING Verse">
+    <div class="dlg-head">
+      <div class="dlg-meta">
+        <span class="dlg-title" id="filmTitle">STARGAZING</span>
+        <span class="dlg-kicker" id="filmCount">Film</span>
+      </div>
+      <button class="dlg-close" id="dismiss" type="button">Close ×</button>
+    </div>
+    <video playsinline controls preload="none" src="stargazing.mp4"></video>
+    <div class="adj film-adj" id="filmAdj"></div>
+  </dialog>
+  <dialog id="directory" aria-label="Work index">
+    <div class="dir-head">
+      <div class="dir-heading">
+        <small id="dirCount">Selected work · 2026</small>
+        <h2>Index</h2>
+      </div>
+      <button class="dlg-close" id="exitIndex" type="button">Close ×</button>
+    </div>
+    <div class="dir-list" id="dirList"></div>
+    <div class="dir-bar" aria-hidden="true"></div>
+  </dialog>
+  <script>
+    (() => {
+      const PROJECTS = [
+        {
+          "slug": "y2kdigicam",
+          "title": "Y2K Digicam",
+          "url": "https://y2kdigicam.github.io/",
+          "discipline": "Photo editor",
+          "craft": "Web",
+          "blurb": "Give photos and clips the grain and color of an early digital camera, right in your browser.",
+          "accent": "#ff92c8",
+          "year": 2026
+        },
+        {
+          "slug": "my2026inpictures",
+          "title": "My 2026 in Pictures",
+          "url": "https://my2026inpictures.github.io/",
+          "discipline": "Slideshow",
+          "craft": "Web",
+          "blurb": "Turn a year of photos into a slideshow with captions, music and transitions. Your photos stay on your device.",
+          "accent": "#ffac63",
+          "year": 2026
+        },
+        {
+          "slug": "rally",
+          "title": "−34°",
+          "url": "https://ahjshine.github.io/-34/",
+          "discipline": "Racing game",
+          "craft": "Three.js",
+          "blurb": "Race through eight snowy stages after dark. Take on a timed sprint or keep driving in endless mode.",
+          "accent": "#83cbff",
+          "year": 2026
+        },
+        {
+          "slug": "localdock",
+          "title": "LocalDock",
+          "url": "https://localdock.github.io/",
+          "discipline": "Dev tools",
+          "craft": "Windows",
+          "blurb": "Start and stop local servers from the Windows system tray. Check ports, uptime and network addresses at a glance.",
+          "accent": "#bcef79",
+          "year": 2026
+        },
+        {
+          "slug": "ssh-vault",
+          "title": "SSH Vault",
+          "url": "https://getsshvault.github.io/",
+          "discipline": "SSH client",
+          "craft": "Windows",
+          "blurb": "Keep server details and keys in a local encrypted vault. Connect with one click or a short terminal command.",
+          "accent": "#bfabff",
+          "year": 2026
+        },
+        {
+          "slug": "lighteditor",
+          "title": "Simple Photo Editor",
+          "url": "https://lighteditor.github.io/",
+          "discipline": "Photo editor",
+          "craft": "Web",
+          "blurb": "Edit photos locally in your browser with RAW support, tone curves, masks and 209 color-grading looks.",
+          "accent": "#6ee7d8",
+          "year": 2026
+        }
+      ];
+      const SLIDES = [{ name: "Preview", vb: [16, 10] }, { name: "Inside", vb: [16, 10] }, { name: "Features", vb: [16, 10] }, { name: "Details", vb: [16, 10] }];
+      /* ===== helpers ===== */
+      const $ = s => document.querySelector(s);
+      const app = $("#app"), indexView = $("#indexView"), projectView = $("#projectView");
+      const field = $("#field"), stage = $("#stage"), deckWrap = $("#deckWrap");
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const D = ms => reduce ? 0 : ms;
+      const pad2 = n => String(n).padStart(2, "0");
+      const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+      const shuffle = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
+      const announce = msg => { $("#live").textContent = ""; setTimeout(() => { $("#live").textContent = msg; }, 30); };
+      let toastT;
+      const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); };
 
+      function art(p, k) {
+        return `<img class="preview" alt="" src="${PROJECTS.indexOf(p)}${['', 'b', 'c', 'd'][k]}.jpg">`
+      }
+      /* ===== index field ===== */
+      const films = [{ title: "Home · STARGAZING Verse", label: "STARGAZING", file: "stargazing", aspect: 16 / 9 }, { title: "Per Ad Spera", label: "Per Ad Spera", file: "peradspera", aspect: 1 }];
+      let tiles = [], px = 0, py = 0, tx = 0, ty = 0, firstBuild = true;
+      function buildField() {
+        const W = field.clientWidth, H = field.clientHeight;
+        if (!W || !H) return;
+        const mobile = W < 720, cols = mobile ? 2 : 3, rows = mobile ? 5 : 3, r = rng(11);
+        const defs = PROJECTS.map((_, pi) => ({ pi, k: 0 })).concat(films.map(movie => ({ movie, k: 0 })));
+        const cells = mobile ? [[0, 0], [1, 0], [0, 3], [1, 3], [0, 4], [1, 4], [0, 1], [1, 1]] : [[0, 0], [1, 0], [2, 0], [0, 2], [1, 2], [2, 2], [0, 1], [2, 1]];
+        const n = Math.min(defs.length, Math.floor(cells.length));
+        stage.textContent = ""; tiles = [];
+        const cw = W / cols, ch = H / rows;
+        for (let i = 0; i < n; i++) {
+          const { pi, k, movie } = defs[i], p = PROJECTS[pi], [c, ro] = cells[i];
+          const asp = movie?.aspect || SLIDES[k].vb[0] / SLIDES[k].vb[1];
+          let th = ch * (mobile ? .50 + r() * .10 : .58 + r() * .21), tw = th * asp;
+          if (tw > cw * (mobile ? .77 : .88)) { tw = cw * (mobile ? .77 : .88); th = tw / asp; }
+          const rowBias = mobile ? (ro === 1 ? -ch * .12 : ro === 3 ? ch * .10 : 0) : 0;
+          const cx = (c + .5) * cw + (r() - .5) * cw * (mobile ? .04 : .14), cy = (ro + .5) * ch + rowBias + (r() - .5) * ch * (mobile ? .04 : .09);
+          const xn = (cx - W / 2) / (W / 2), yn = (cy - H / 2) / (H / 2);
+          const el = document.createElement("button");
+          el.type = "button"; el.className = "tile";
+          el.style.width = tw + "px"; el.style.height = th + "px";
+          if (movie) {
+            el.setAttribute("aria-label", "Play " + movie.title);
+            el.innerHTML = `<span class="t-in"><video class="preview" muted autoplay loop playsinline src="${movie.file}-preview.mp4"></video></span><span class="t-cap">▶　${movie.label}</span>`;
+            el.onclick = () => playFilm(movie);
+          } else {
+            el.setAttribute("aria-label", `${p.title}, ${SLIDES[k].name}. Open project`);
+            el.innerHTML = `<span class="t-in">${art(p, k, true)}</span><span class="t-cap">${esc(p.title)}</span>`;
+            el.addEventListener("click", () => openProject(pi, k, el));
+          }
+          stage.appendChild(el);
+          tiles.push({
+            el, x: cx - tw / 2, y: cy - th / 2, z: -(Math.abs(xn) + Math.abs(yn)) * 90 + (r() - .5) * 200,
+            ry: -xn * 34 + (r() - .5) * 10, rx: yn * 9 + (r() - .5) * 6, rz: (r() - .5) * 4, ph: r() * 6.28
+          });
+          if (firstBuild && !reduce) el.firstChild.animate([{ opacity: 0, transform: "scale(.82)" }, { opacity: 1, transform: "scale(1)" }],
+            { duration: 700, delay: 60 + i * 35, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" });
+        }
+        firstBuild = false;
+        draw(0);
+      }
+      function draw(t) {
+        for (const o of tiles) {
+          const k = clamp((o.z + 300) / 340, 0, 1);
+          const ox = -px * (6 + k * 30), oy = -py * (4 + k * 20);
+          const dx = reduce ? 0 : Math.sin(t * .00035 + o.ph) * 5, dy = reduce ? 0 : Math.cos(t * .0003 + o.ph) * 4;
+          o.el.style.transform = `translate3d(${o.x + ox + dx}px,${o.y + oy + dy}px,${o.z}px) rotateY(${o.ry + px * 4}deg) rotateX(${o.rx - py * 3}deg) rotateZ(${o.rz}deg)`;
+        }
+      }
+      function tick(t) {
+        requestAnimationFrame(tick);
+        if (app.dataset.view !== "index" || reduce) return;
+        px += (tx - px) * .06; py += (ty - py) * .06;
+        draw(t);
+      }
+      indexView.addEventListener("pointermove", e => {
+        const r = field.getBoundingClientRect();
+        tx = ((e.clientX - r.left) / r.width - .5) * 2; ty = ((e.clientY - r.top) / r.height - .5) * 2;
+      });
 
-  const film=$("#film"),video=$("#film video")
-  function playFilm(movie){
-    video.src=movie.file+".mp4?v=2";
-    film.setAttribute("aria-label",movie.title);
-    film.showModal();
-    video.muted=false;
-    
-    video.play().catch(()=>{});
-  }
-  $("#dismiss").onclick=()=>film.close()
-  film.onclose=()=>{if(!film.open)video.pause()}
-  film.onclick=e=>{if(e.target===film)film.close()}
-  let rz;
-  addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { buildField(); if (deck) { layoutDeck(deck); renderDeck(deck); } }); });
-  buildField(); requestAnimationFrame(tick);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {  });
-  route();
-})();
-</script>
+      /* ===== project view: deck ===== */
+      let deck = null, cur = { pi: 0, si: 0 }, busy = false, lastTile = null, suppress = null;
 
-</body></html>
+      function mountDeck(pi, si) {
+        const p = PROJECTS[pi], el = document.createElement("div");
+        el.className = "deck";
+        const panels = SLIDES.map((s, k) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "panel"; b.dataset.k = k;
+          b.setAttribute("aria-label", `${s.name}, image ${k + 1} of ${SLIDES.length}`);
+          b.innerHTML = art(p, k);
+          b.addEventListener("click", onPanelClick);
+          el.appendChild(b); return b;
+        });
+        deckWrap.appendChild(el);
+        const d = { el, panels, pi, pos: si, target: si, sizes: [], centers: [], raf: 0 };
+        layoutDeck(d); renderDeck(d);
+        return d;
+      }
+      function layoutDeck(d) {
+        const w = deckWrap.clientWidth, h = deckWrap.clientHeight;
+        const maxH = Math.min(h * .96, 620), maxW = w * (w < 720 ? .84 : .6), gap = Math.max(24, w * .03);
+        d.sizes = SLIDES.map(s => { const a = s.vb[0] / s.vb[1]; let ph = maxH, pw = ph * a; if (pw > maxW) { pw = maxW; ph = pw / a; } return [pw, ph]; });
+        d.centers = []; let x = 0;
+        d.sizes.forEach((s, k) => { if (k) x += d.sizes[k - 1][0] / 2 + gap + s[0] / 2; d.centers.push(x); });
+        d.panels.forEach((el, k) => { const [pw, ph] = d.sizes[k]; el.style.width = pw + "px"; el.style.height = ph + "px"; el.style.marginLeft = -pw / 2 + "px"; el.style.marginTop = -ph / 2 + "px"; });
+      }
+      function centerAt(d, pos) {
+        const n = d.centers.length, i = clamp(Math.floor(pos), 0, n - 2);
+        return d.centers[i] + (d.centers[i + 1] - d.centers[i]) * (pos - i);
+      }
+      function renderDeck(d) {
+        const c0 = centerAt(d, d.pos);
+        d.panels.forEach((el, k) => {
+          const o = k - d.pos, ao = Math.abs(o);
+          const x = (d.centers[k] - c0) * .86, z = -Math.min(ao, 3) * 170, ry = clamp(-o * 30, -58, 58), sc = 1 - Math.min(ao, 3) * .05;
+          const op = ao < .01 ? 1 : clamp(1 - ao * .62, 0, 1);
+          el.style.transform = `translate3d(${x}px,0,${z}px) rotateY(${ry}deg) scale(${sc})`;
+          el.style.opacity = op.toFixed(3);
+          el.style.visibility = op < .01 ? "hidden" : "";
+          el.style.pointerEvents = ao > 1.6 ? "none" : "";
+          el.tabIndex = ao > 1.6 ? -1 : 0;
+        });
+      }
+      function kick(d) {
+        if (d.raf) return;
+        const step = () => {
+          const diff = d.target - d.pos;
+          if (reduce || Math.abs(diff) < .002) { d.pos = d.target; d.raf = 0; renderDeck(d); return; }
+          d.pos += diff * .14; renderDeck(d); d.raf = requestAnimationFrame(step);
+        };
+        d.raf = requestAnimationFrame(step);
+      }
+      let dragged = false;
+      function onPanelClick(e) {
+        if (dragged) return;
+        const k = +e.currentTarget.dataset.k;
+        if (k !== cur.si && deck && !busy) { cur.si = k; deck.target = k; kick(deck); updateLabel(); announceSlide(); }
+      }
+      function announceSlide() { announce(`${PROJECTS[cur.pi].title}, ${SLIDES[cur.si].name}, image ${cur.si + 1} of ${SLIDES.length}`); }
+      function go(delta) {
+        if (busy || !deck) return;
+        const n = SLIDES.length, ns = cur.si + delta;
+        if (ns >= 0 && ns < n) { cur.si = ns; deck.target = ns; kick(deck); updateLabel(); announceSlide(); return; }
+        const dir = delta > 0 ? 1 : -1;
+        switchProject((cur.pi + dir + PROJECTS.length) % PROJECTS.length, dir > 0 ? 0 : n - 1, dir);
+      }
+      // drag / swipe
+      let drag = null;
+      deckWrap.addEventListener("pointerdown", e => {
+        if (!deck || busy) return;
+        drag = { x: e.clientX, pos: deck.pos, id: e.pointerId, moved: false };
+      });
+      deckWrap.addEventListener("pointermove", e => {
+        if (!drag || !deck) return;
+        const dx = e.clientX - drag.x;
+        if (!drag.moved && Math.abs(dx) > 7) { drag.moved = true; dragged = true; deckWrap.classList.add("drag"); try { deckWrap.setPointerCapture(drag.id); } catch (_) { } }
+        if (drag.moved) { const step = Math.max(240, (deck.centers[1] || 500) * .86); deck.pos = clamp(drag.pos - dx / step, -.4, SLIDES.length - .6); deck.target = deck.pos; renderDeck(deck); }
+      });
+      const endDrag = () => {
+        if (!drag) return;
+        const was = drag.moved; drag = null; deckWrap.classList.remove("drag");
+        if (was && deck) {
+          const t = clamp(Math.round(deck.pos), 0, SLIDES.length - 1);
+          if (t !== cur.si) { cur.si = t; updateLabel(); announceSlide(); }
+          deck.target = t; kick(deck);
+          setTimeout(() => { dragged = false; }, 60);
+        }
+      };
+      deckWrap.addEventListener("pointerup", endDrag);
+      deckWrap.addEventListener("pointercancel", endDrag);
+      // wheel / trackpad: one gesture = one step
+      let wAcc = 0, wLock = 0, wT;
+      projectView.addEventListener("wheel", e => {
+        const v = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        wAcc += v; clearTimeout(wT); wT = setTimeout(() => { wAcc = 0; }, 160);
+        const now = performance.now();
+        if (Math.abs(wAcc) > 50 && now > wLock) { go(wAcc > 0 ? 1 : -1); wLock = now + 520; wAcc = 0; }
+      }, { passive: true });
+
+      /* ===== chrome (text, strip, accent) ===== */
+      const thumbs = $("#thumbs");
+      PROJECTS.forEach((p, pi) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "th"; b.dataset.name = p.title;
+        b.setAttribute("aria-label", `Open ${p.title}`);
+        b.innerHTML = art(p, 0, true);
+        b.addEventListener("click", () => { if (pi !== cur.pi) switchProject(pi, 0, pi > cur.pi ? 1 : -1); });
+        thumbs.appendChild(b);
+      });
+      function setActive(pi) {
+        [...thumbs.children].forEach((b, i) => b.setAttribute("aria-current", i === pi ? "true" : "false"));
+        const b = thumbs.children[pi];
+        thumbs.scrollTo({ left: b.offsetLeft - thumbs.clientWidth / 2 + b.offsetWidth / 2, behavior: reduce ? "auto" : "smooth" });
+        const allItems = [...PROJECTS, ...films];
+        const adj = $("#adj"); adj.textContent = "";
+        const prevIdx = (pi - 1 + allItems.length) % allItems.length;
+        const nextIdx = (pi + 1) % allItems.length;
+        const mk = (txt, idx, dir) => {
+          const b2 = document.createElement("button");
+          b2.type = "button";
+          b2.textContent = txt;
+          b2.addEventListener("click", () => openItem(idx, dir));
+          return b2;
+        };
+        const sep = document.createElement("i"); sep.textContent = "·";
+        const labelFor = item => item.file ? item.label : item.title;
+        adj.append(mk("← " + labelFor(allItems[prevIdx]), prevIdx, -1), sep, mk(labelFor(allItems[nextIdx]) + " →", nextIdx, 1));
+      }
+      function openItem(idx, dir) {
+        const allItems = [...PROJECTS, ...films];
+        const item = allItems[(idx + allItems.length) % allItems.length];
+        if (item.file) {
+          if (film.open) playFilm(item);
+          else playFilm(item);
+          return;
+        }
+        const pi = PROJECTS.indexOf(item);
+        if (film.open) film.close();
+        if (app.dataset.view === "index") openProject(pi, 0, null);
+        else if (pi !== cur.pi) switchProject(pi, 0, dir);
+      }
+      function updateLabel() { $("#pKind").textContent = `${SLIDES[cur.si].name} · ${cur.si + 1}/${SLIDES.length}`; }
+      function setChrome(pi, si, animate) {
+        const p = PROJECTS[pi];
+        $("#visit").href = p.url; $("#pTitle").textContent = p.title; $("#pTitle").style.fontSize = (p.slug === "my2026inpictures" || p.slug === "lighteditor") ? "clamp(23px,4vw,56px)" : ""; $("#pSub").textContent = `${p.discipline} — ${p.year}`;
+        $("#pCount").textContent = `${pad2(pi + 1)} / ${pad2(PROJECTS.length)}`;
+        $("#pBlurb").textContent = p.blurb; $("#pYear").textContent = p.year; $("#pDisc").textContent = p.discipline; $("#pCraft").textContent = p.craft;
+        updateLabel(); setActive(pi); app.style.setProperty("--accent", p.accent);
+        if (animate) ["#titleBlock", "#meta"].forEach(s => $(s).animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(500), delay: D(220), fill: "backwards" }));
+        document.title = `${p.title} · Shine Ahuja`;
+        announce(`${p.title}, project ${pi + 1} of ${PROJECTS.length}. ${SLIDES[si].name}, image ${si + 1} of ${SLIDES.length}`);
+      }
+      function setHash(h) { suppress = h; if (location.hash.slice(1) !== h) location.hash = h; else suppress = null; }
+
+      /* ===== transitions ===== */
+      const EASE = "cubic-bezier(.7,0,.2,1)";
+      function openProject(pi, si, tile) {
+        if (busy) return; busy = true; lastTile = tile || null;
+        const tin = tile && tile.querySelector(".t-in"), tr = tin && !reduce ? tin.getBoundingClientRect() : null;
+        cur = { pi, si };
+        app.dataset.view = "project"; projectView.hidden = false; $("#navIndex").removeAttribute("aria-current");
+        deck = mountDeck(pi, si); setChrome(pi, si, false);
+        setHash(PROJECTS[pi].slug);
+        document.querySelectorAll("#projectView .chrome").forEach(el => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(500), delay: D(tr ? 450 : 100), fill: "backwards" }));
+        indexView.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(1.08)" }], { duration: D(tr ? 650 : 300), easing: "ease-in", fill: "forwards" })
+          .onfinish = () => { indexView.hidden = true; indexView.getAnimations().forEach(a => a.cancel()); };
+        const hero = deck.panels[si];
+        if (tr) {
+          const pr = hero.getBoundingClientRect(); hero.style.visibility = "hidden";
+          deck.panels.forEach(el => { if (el !== hero) el.animate([{ opacity: 0 }, { opacity: +el.style.opacity || 0 }], { duration: D(600), delay: D(500), fill: "backwards" }); });
+          const fly = document.createElement("div"); fly.className = "fly";
+          Object.assign(fly.style, { left: pr.left + "px", top: pr.top + "px", width: pr.width + "px", height: pr.height + "px" });
+          fly.innerHTML = art(PROJECTS[pi], si); document.body.appendChild(fly);
+          fly.animate([{ transform: `translate(${tr.left - pr.left}px,${tr.top - pr.top}px) scale(${tr.width / pr.width},${tr.height / pr.height})` }, { transform: "none" }], { duration: D(850), easing: EASE })
+            .onfinish = () => { fly.remove(); hero.style.visibility = ""; busy = false; $("#pTitle").focus({ preventScroll: true }); };
+        } else {
+          hero.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(400) }).onfinish = () => { busy = false; };
+        }
+      }
+      function closeProject() {
+        if (busy || app.dataset.view !== "project") return; busy = true;
+        app.dataset.view = "index"; indexView.hidden = false;
+        document.title = "Shine Ahuja";
+        indexView.animate([{ opacity: 0, transform: "scale(.94)" }, { opacity: 1, transform: "scale(1)" }], { duration: D(750), easing: "cubic-bezier(.2,.7,.2,1)" });
+        projectView.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D(350), fill: "forwards" }).onfinish = () => {
+          projectView.hidden = true; projectView.getAnimations().forEach(a => a.cancel());
+          if (deck) { cancelAnimationFrame(deck.raf); deck.el.remove(); deck = null; }
+          busy = false;
+          if (lastTile && lastTile.isConnected) lastTile.focus({ preventScroll: true });
+        };
+        setHash("index"); announce("Project index");
+      }
+      function switchProject(npi, nsi, dir) {
+        if (busy || !deck || app.dataset.view !== "project") return; busy = true;
+        const old = deck; cur = { pi: npi, si: nsi };
+        old.el.style.pointerEvents = "none";
+        deck = mountDeck(npi, nsi); setChrome(npi, nsi, true); setHash(PROJECTS[npi].slug);
+        const t = D(780);
+        old.el.animate([{ transform: "translate3d(0,0,0) rotateY(0)", opacity: 1 }, { transform: `translate3d(${-dir * 38}%,0,-300px) rotateY(${dir * 40}deg)`, opacity: 0 }], { duration: t, easing: EASE, fill: "forwards" })
+          .onfinish = () => { cancelAnimationFrame(old.raf); old.el.remove(); };
+        deck.el.animate([{ transform: `translate3d(${dir * 38}%,0,-300px) rotateY(${-dir * 40}deg)`, opacity: 0 }, { transform: "translate3d(0,0,0) rotateY(0)", opacity: 1 }], { duration: t, easing: EASE })
+          .onfinish = () => { busy = false; };
+      }
+
+      /* ===== routing, keys, misc ===== */
+      function route() {
+        const h = location.hash.slice(1), pi = PROJECTS.findIndex(p => p.slug === h);
+        if (pi >= 0) { if (app.dataset.view === "project") { if (cur.pi !== pi) switchProject(pi, 0, pi > cur.pi ? 1 : -1); } else openProject(pi, 0, null); }
+        else if (app.dataset.view === "project") closeProject();
+      }
+      addEventListener("hashchange", () => { if (suppress === location.hash.slice(1)) { suppress = null; return; } route(); });
+      $("#back").addEventListener("click", closeProject);
+      const directory = $("#directory"), dirList = $("#dirList"), navIndex = $("#navIndex");
+      const allItems = [...PROJECTS, ...films];
+      $("#dirCount").textContent = `Selected work · ${pad2(allItems.length)} entries · 2026`;
+      let dirClosing = false;
+      function openDirectory() {
+        if (directory.open) return;
+        dirClosing = false;
+        directory.style.setProperty("--dir-accent", app.dataset.view === "project" ? PROJECTS[cur.pi].accent : "var(--ink)");
+        directory.showModal();
+        navIndex.setAttribute("aria-expanded", "true");
+        if (reduce) { directory.classList.add("in"); return; }
+        requestAnimationFrame(() => requestAnimationFrame(() => directory.classList.add("in")));
+      }
+      function closeDirectory(after) {
+        if (!directory.open || dirClosing) { if (after) after(); return; }
+        dirClosing = true;
+        navIndex.setAttribute("aria-expanded", "false");
+        directory.classList.remove("in");
+        const done = () => {
+          dirClosing = false;
+          if (directory.open) directory.close();
+          if (after) after();
+        };
+        if (reduce) done();
+        else setTimeout(done, 260);
+      }
+      navIndex.onclick = e => { e.preventDefault(); openDirectory(); };
+      $("#exitIndex").onclick = () => closeDirectory();
+      directory.addEventListener("cancel", e => { e.preventDefault(); closeDirectory(); });
+      directory.addEventListener("click", e => { if (e.target === directory) closeDirectory(); });
+      allItems.forEach((item, i) => {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "entry";
+        row.style.setProperty("--entry-accent", item.accent || "var(--ink)");
+        row.style.transitionDelay = reduce ? "0ms" : `${Math.min(i * 30, 210)}ms`;
+        row.innerHTML = `<span class="e-num">${pad2(i + 1)}</span><span class="e-title">${esc(item.title)}</span><small>${item.file ? "Film" : esc(item.discipline)} ↗</small>`;
+        row.onmouseenter = row.onfocus = () => directory.style.setProperty("--dir-accent", item.accent || "var(--ink)");
+        row.onclick = () => {
+          closeDirectory(() => {
+            if (item.file) return playFilm(item);
+            function select() {
+              if (busy) return requestAnimationFrame(select);
+              if (app.dataset.view === "index") openProject(i, 0, null);
+              else if (i !== cur.pi) switchProject(i, 0, i > cur.pi ? 1 : -1);
+            }
+            select();
+          });
+        };
+        dirList.append(row);
+      });
+      document.querySelector(".mark").addEventListener("click", e => { e.preventDefault(); closeProject(); });
+      addEventListener("keydown", e => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (film.open) {
+          if (e.key === "Escape") { e.preventDefault(); film.close(); }
+          else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+            if (e.target === video && e.key === "ArrowRight") return;
+            e.preventDefault();
+            openItem(curFilmIdx + 1, 1);
+          } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+            if (e.target === video && e.key === "ArrowLeft") return;
+            e.preventDefault();
+            openItem(curFilmIdx - 1, -1);
+          }
+          return;
+        }
+        if (document.querySelector("dialog[open]") || app.dataset.view !== "project") return;
+        if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+        else if (e.key === "ArrowDown") { e.preventDefault(); if (!busy) openItem(cur.pi + 1, 1); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); if (!busy) openItem(cur.pi - 1, -1); }
+        else if (e.key === "Escape" || e.key === "Backspace") { e.preventDefault(); closeProject(); }
+      });
+      $("#tagline").innerHTML = `<small>Selected work · 2026</small>Shine Ahuja<span>Computer science undergraduate</span>`;
+
+      const film = $("#film"), video = $("#film video"), filmAdj = $("#filmAdj");
+      let curFilmIdx = PROJECTS.length;
+      function renderFilmNav(item) {
+        const fi = films.indexOf(item);
+        curFilmIdx = PROJECTS.length + fi;
+        const all = [...PROJECTS, ...films];
+        const prevIdx = (curFilmIdx - 1 + all.length) % all.length;
+        const nextIdx = (curFilmIdx + 1) % all.length;
+        const labelFor = x => x.file ? x.label : x.title;
+        $("#filmTitle").textContent = item.label || item.title;
+        $("#filmCount").textContent = `${pad2(curFilmIdx + 1)} / ${pad2(all.length)} · Film`;
+        filmAdj.textContent = "";
+        const mk = (txt, idx, dir) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.textContent = txt;
+          b.onclick = () => openItem(idx, dir);
+          return b;
+        };
+        const sep = document.createElement("i"); sep.textContent = "·";
+        filmAdj.append(mk("← " + labelFor(all[prevIdx]), prevIdx, -1), sep, mk(labelFor(all[nextIdx]) + " →", nextIdx, 1));
+      }
+      function playFilm(movie) {
+        video.pause();
+        video.src = movie.file + ".mp4?v=2";
+        film.setAttribute("aria-label", movie.title);
+        renderFilmNav(movie);
+        if (!film.open) film.showModal();
+        video.muted = false;
+        video.play().catch(() => { });
+      }
+      $("#dismiss").onclick = () => film.close();
+      film.onclose = () => { if (!film.open) video.pause(); };
+      film.onclick = e => { if (e.target === film) film.close(); };
+      let rz;
+      addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { buildField(); if (deck) { layoutDeck(deck); renderDeck(deck); } }); });
+      buildField(); requestAnimationFrame(tick);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { });
+      route();
+    })();
+  </script>
+
+</body>
+
+</html>
