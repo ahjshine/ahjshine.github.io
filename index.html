@@ -7,13 +7,32 @@
   <title>Shine Ahuja · Selected work</title>
   <meta name="description"
     content="Shine Ahuja, computer science undergraduate building creative tools, games and desktop apps.">
-
-
-
+  <meta name="theme-color" content="#0c0c10">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <link rel="canonical" href="https://ahjshine.github.io/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Shine Ahuja · Selected work">
+  <meta property="og:description"
+    content="Computer science undergraduate building creative tools, games and desktop apps.">
+  <meta property="og:url" content="https://ahjshine.github.io/">
+  <meta property="og:image" content="https://ahjshine.github.io/5.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Shine Ahuja · Selected work">
+  <meta name="twitter:description"
+    content="Computer science undergraduate building creative tools, games and desktop apps.">
+  <meta name="twitter:image" content="https://ahjshine.github.io/5.jpg">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Person","name":"Shine Ahuja","url":"https://ahjshine.github.io/","sameAs":["https://github.com/ahjshine","https://www.instagram.com/shineahj/","https://www.instagram.com/peradspera"],"description":"Computer science undergraduate building creative tools, games and desktop apps."}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet"
+  <link id="gfonts" rel="stylesheet" media="print"
     href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Instrument+Serif&display=swap">
+  <noscript><link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Instrument+Serif&display=swap"></noscript>
   <style>
     /* Layout: full-viewport stage, no page scroll. Index = sparse 3D tile field;
    project = centred 3D carousel, serif title bottom-left, meta bottom-right,
@@ -560,6 +579,11 @@
       .deckwrap {
         bottom: 250px;
       }
+
+      .tagline {
+        width: min(26vw, 220px);
+        font-size: clamp(28px, 4.4vw, 44px);
+      }
     }
 
     @media (max-width: 720px) {
@@ -709,6 +733,13 @@
       margin-top: 10px;
       font: 500 13px var(--ui);
       text-underline-offset: 4px
+    }
+
+    @media (max-width: 900px) and (min-width: 721px) {
+      .tagline {
+        width: min(28vw, 220px);
+        font-size: clamp(28px, 4.2vw, 42px);
+      }
     }
 
     @media(max-width:720px) {
@@ -1131,6 +1162,13 @@
       outline-color: white
     }
 
+    @media (max-width: 900px) and (min-width: 721px) {
+      .tagline {
+        width: min(28vw, 220px);
+        font-size: clamp(28px, 4.2vw, 42px);
+      }
+    }
+
     @media(max-width:720px) {
       .tile .t-cap {
         font-size: 8px;
@@ -1186,11 +1224,9 @@
         </svg><span>Index</span>
       </a>
       <nav aria-label="Contact">
-        <a href="https://www.instagram.com/peradspera" target="_blank" rel="noopener">@peradspera</a>
-        <a href="https://www.instagram.com/shineahj/" target="_blank" rel="noopener">@shineahj</a>
-        <a class="cta" href="https://github.com/ahjshine" target="_blank" rel="noopener">GitHub ↗</a>
-
-
+        <a href="https://www.instagram.com/peradspera" target="_blank" rel="noopener noreferrer">@peradspera</a>
+        <a href="https://www.instagram.com/shineahj/" target="_blank" rel="noopener noreferrer">@shineahj</a>
+        <a class="cta" href="https://github.com/ahjshine" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </nav>
     </header>
 
@@ -1208,7 +1244,7 @@
         <div class="deckwrap" id="deckWrap"></div>
         <div class="titleblock chrome" id="titleBlock">
           <h1 id="pTitle" tabindex="-1"></h1>
-          <p id="pSub"></p><a id="visit" target="_blank" rel="noopener">Open project ↗</a>
+          <p id="pSub"></p><a id="visit" target="_blank" rel="noopener noreferrer">Open project ↗</a>
         </div>
         <aside class="meta chrome" id="meta" aria-label="Project details">
           <div class="row1"><span id="pCount"></span><span id="pKind"></span></div>
@@ -1341,19 +1377,52 @@
       let toastT;
       const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); };
 
-      function art(p, k, thumb) {
-        const poster = `${PROJECTS.indexOf(p)}${['', 'b', 'c', 'd'][k]}.jpg`;
-        if (!thumb && k === 0 && p.preview) {
-          return `<video class="preview" style="object-fit:contain;background:#000" muted autoplay loop playsinline preload="auto" poster="${poster}" src="${p.preview}"></video>`;
+      /* Load webfonts without blocking first paint (CSP-safe, no inline handler) */
+      const gf = document.getElementById("gfonts");
+      if (gf) gf.media = "all";
+
+      function art(p, k, thumb, eager, allowVideo) {
+        const idx = PROJECTS.indexOf(p);
+        const suf = ['', 'b', 'c', 'd'][k];
+        const base = `${idx}${suf}`;
+        const poster = `${base}.jpg`;
+        if (allowVideo && !thumb && k === 0 && p.preview && !reduce) {
+          return `<video class="preview preview-vid" style="object-fit:contain;background:#000" muted loop playsinline preload="none" width="560" height="350" poster="${base}-sm.webp" data-src="${p.preview}"></video>`;
         }
-        return `<img class="preview" alt="" src="${poster}">`;
+        if (thumb) {
+          return `<picture><source type="image/webp" srcset="${base}-sm.webp"><img class="preview" alt="" width="480" height="300" decoding="async" loading="lazy" src="${poster}"></picture>`;
+        }
+        const prio = eager ? ` fetchpriority="high"` : ` loading="lazy"`;
+        return `<picture><source type="image/webp" srcset="${base}-sm.webp 480w, ${base}.webp 1280w" sizes="(max-width:720px) 46vw, 60vw"><img class="preview" alt="" width="1280" height="800" decoding="async"${prio} src="${poster}"></picture>`;
       }
       /* ===== index field ===== */
       const films = [{ title: "Home · STARGAZING Verse", label: "STARGAZING", file: "stargazing", aspect: 16 / 9 }, { title: "Per Ad Spera", label: "Per Ad Spera", file: "peradspera", aspect: 1 }];
-      let tiles = [], px = 0, py = 0, tx = 0, ty = 0, firstBuild = true;
-      function buildField() {
+      let tiles = [], px = 0, py = 0, tx = 0, ty = 0, firstBuild = true, rafId = 0, lastW = 0, lastH = 0, vidsStarted = false;
+      function syncVideos() {
+        const active = app.dataset.view === "index" && !document.hidden && !directory.open && !film.open && !reduce;
+        stage.querySelectorAll("video.preview-vid").forEach(v => {
+          if (active && vidsStarted) {
+            if (!v.src && v.dataset.src) v.src = v.dataset.src;
+            v.play().catch(() => { });
+          } else {
+            v.pause();
+          }
+        });
+      }
+      function startPreviewVideos() {
+        if (vidsStarted || reduce) return;
+        vidsStarted = true;
+        syncVideos();
+      }
+      function ensureTick() {
+        if (rafId || reduce || document.hidden || app.dataset.view !== "index" || directory.open || film.open) return;
+        rafId = requestAnimationFrame(tick);
+      }
+      function buildField(force) {
         const W = field.clientWidth, H = field.clientHeight;
         if (!W || !H) return;
+        if (!force && lastW && Math.abs(W - lastW) <= 2 && Math.abs(H - lastH) <= 2) return;
+        lastW = W; lastH = H;
         const mobile = W < 720, cols = mobile ? 2 : 3, rows = mobile ? 5 : 3, r = rng(11);
         const defs = PROJECTS.map((_, pi) => ({ pi, k: 0 })).concat(films.map(movie => ({ movie, k: 0 })));
         const cells = mobile ? [[0, 0], [1, 0], [0, 3], [1, 3], [0, 4], [1, 4], [0, 1], [1, 1]] : [[0, 0], [1, 0], [2, 0], [0, 2], [1, 2], [2, 2], [0, 1], [2, 1]];
@@ -1366,18 +1435,19 @@
           let th = ch * (mobile ? .66 + r() * .10 : .58 + r() * .21), tw = th * asp;
           if (tw > cw * (mobile ? .91 : .88)) { tw = cw * (mobile ? .91 : .88); th = tw / asp; }
           const rowBias = mobile ? (ro === 0 ? -ch * .02 : ro === 1 ? -ch * .02 : ro === 3 ? -ch * .04 : ro === 4 ? -ch * .09 : 0) : 0;
-          const cx = (c + .5) * cw + (r() - .5) * cw * (mobile ? .02 : .14), cy = (ro + .5) * ch + rowBias + (r() - .5) * ch * (mobile ? .02 : .09);
+          const cx = (c + .5) * cw + (r() - .5) * cw * (mobile ? .02 : W < 960 ? .04 : .14), cy = (ro + .5) * ch + rowBias + (r() - .5) * ch * (mobile ? .02 : .09);
           const xn = (cx - W / 2) / (W / 2), yn = (cy - H / 2) / (H / 2);
           const el = document.createElement("button");
           el.type = "button"; el.className = "tile";
           el.style.width = tw + "px"; el.style.height = th + "px";
           if (movie) {
             el.setAttribute("aria-label", "Play " + movie.title);
-            el.innerHTML = `<span class="t-in"><video class="preview" muted autoplay loop playsinline src="${movie.file}-preview.mp4"></video></span><span class="t-cap">▶　${movie.label}</span>`;
+            const pW = movie.aspect === 1 ? 400 : 480, pH = movie.aspect === 1 ? 400 : 270;
+            el.innerHTML = `<span class="t-in"><video class="preview preview-vid" muted loop playsinline preload="none" width="${pW}" height="${pH}" poster="${movie.file}-poster.webp" data-src="${movie.file}-preview.mp4"></video></span><span class="t-cap">▶　${movie.label}</span>`;
             el.onclick = () => playFilm(movie);
           } else {
             el.setAttribute("aria-label", `${p.title}, ${SLIDES[k].name}. Open project`);
-            el.innerHTML = `<span class="t-in">${art(p, k, false)}</span><span class="t-cap">${esc(p.title)}</span>`;
+            el.innerHTML = `<span class="t-in">${art(p, k, false, i < 3, true)}</span><span class="t-cap">${esc(p.title)}</span>`;
             el.addEventListener("click", () => openProject(pi, k, el));
           }
           stage.appendChild(el);
@@ -1390,6 +1460,7 @@
         }
         firstBuild = false;
         draw(0);
+        syncVideos();
       }
       function draw(t) {
         for (const o of tiles) {
@@ -1400,10 +1471,11 @@
         }
       }
       function tick(t) {
-        requestAnimationFrame(tick);
-        if (app.dataset.view !== "index" || reduce) return;
+        rafId = 0;
+        if (app.dataset.view !== "index" || reduce || document.hidden || directory.open || film.open) return;
         px += (tx - px) * .06; py += (ty - py) * .06;
         draw(t);
+        rafId = requestAnimationFrame(tick);
       }
       indexView.addEventListener("pointermove", e => {
         const r = field.getBoundingClientRect();
@@ -1420,7 +1492,7 @@
           const b = document.createElement("button");
           b.type = "button"; b.className = "panel"; b.dataset.k = k;
           b.setAttribute("aria-label", `${s.name}, image ${k + 1} of ${SLIDES.length}`);
-          b.innerHTML = art(p, k);
+          b.innerHTML = art(p, k, false, k === si);
           b.addEventListener("click", onPanelClick);
           el.appendChild(b); return b;
         });
@@ -1568,7 +1640,7 @@
         updateLabel(); setActive(pi); app.style.setProperty("--accent", p.accent);
         if (animate) ["#titleBlock", "#meta"].forEach(s => $(s).animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(500), delay: D(220), fill: "backwards" }));
         document.title = `${p.title} · Shine Ahuja`;
-        announce(`${p.title}, item ${pi + 1} of ${PROJECTS.length + films.length}. ${SLIDES[si].name}, image ${si + 1} of ${SLIDES.length}`);
+        announce(`${p.title}, project ${pi + 1} of ${PROJECTS.length}. ${SLIDES[si].name}, image ${si + 1} of ${SLIDES.length}`);
       }
       function setHash(h) { suppress = h; if (location.hash.slice(1) !== h) location.hash = h; else suppress = null; }
 
@@ -1579,6 +1651,7 @@
         const tin = tile && tile.querySelector(".t-in"), tr = tin && !reduce ? tin.getBoundingClientRect() : null;
         cur = { pi, si };
         app.dataset.view = "project"; projectView.hidden = false; $("#navIndex").removeAttribute("aria-current");
+        syncVideos();
         deck = mountDeck(pi, si); setChrome(pi, si, false);
         setHash(PROJECTS[pi].slug);
         document.querySelectorAll("#projectView .chrome").forEach(el => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(500), delay: D(tr ? 450 : 100), fill: "backwards" }));
@@ -1600,6 +1673,7 @@
       function closeProject() {
         if (busy || app.dataset.view !== "project") return; busy = true;
         app.dataset.view = "index"; indexView.hidden = false;
+        syncVideos(); ensureTick();
         document.title = "Shine Ahuja";
         indexView.animate([{ opacity: 0, transform: "scale(.94)" }, { opacity: 1, transform: "scale(1)" }], { duration: D(750), easing: "cubic-bezier(.2,.7,.2,1)" });
         projectView.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D(350), fill: "forwards" }).onfinish = () => {
@@ -1640,6 +1714,7 @@
         directory.style.setProperty("--dir-accent", app.dataset.view === "project" ? PROJECTS[cur.pi].accent : "var(--ink)");
         directory.showModal();
         navIndex.setAttribute("aria-expanded", "true");
+        syncVideos();
         if (reduce) { directory.classList.add("in"); return; }
         requestAnimationFrame(() => requestAnimationFrame(() => directory.classList.add("in")));
       }
@@ -1651,6 +1726,7 @@
         const done = () => {
           dirClosing = false;
           if (directory.open) directory.close();
+          syncVideos(); ensureTick();
           if (after) after();
         };
         if (reduce) done();
@@ -1734,16 +1810,19 @@
         film.setAttribute("aria-label", movie.title);
         renderFilmNav(movie);
         if (!film.open) film.showModal();
+        syncVideos();
         video.muted = false;
         video.play().catch(() => { });
       }
       $("#dismiss").onclick = () => film.close();
-      film.onclose = () => { if (!film.open) video.pause(); };
+      film.onclose = () => { if (!film.open) { video.pause(); syncVideos(); ensureTick(); } };
       film.onclick = e => { if (e.target === film) film.close(); };
+      document.addEventListener("visibilitychange", () => { syncVideos(); ensureTick(); });
       let rz;
-      addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { buildField(); if (deck) { layoutDeck(deck); renderDeck(deck); } }); });
-      buildField(); requestAnimationFrame(tick);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { });
+      addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { buildField(false); if (deck) { layoutDeck(deck); renderDeck(deck); } }); });
+      buildField(true); ensureTick();
+      if ("requestIdleCallback" in window) requestIdleCallback(startPreviewVideos, { timeout: 1200 });
+      else addEventListener("load", () => setTimeout(startPreviewVideos, 250), { once: true });
       route();
     })();
   </script>
