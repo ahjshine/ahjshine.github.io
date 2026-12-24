@@ -1359,9 +1359,38 @@
           "blurb": "Edit photos locally in your browser with RAW support, tone curves, masks and 209 color-grading looks.",
           "accent": "#6ee7d8",
           "year": 2026
+        },
+        {
+          "slug": "stargazing",
+          "title": "STARGAZING",
+          "subtitle": "Home · STARGAZING Verse",
+          "film": "stargazing.mp4?v=2",
+          "preview": "stargazing-preview.mp4",
+          "poster": "stargazing-poster.webp",
+          "aspect": 16 / 9,
+          "discipline": "Film",
+          "craft": "Video",
+          "blurb": "Short film.",
+          "accent": "#7db8ff",
+          "year": 2026
+        },
+        {
+          "slug": "peradspera",
+          "title": "Per Ad Spera",
+          "subtitle": "Short film",
+          "film": "peradspera.mp4?v=2",
+          "preview": "peradspera-preview.mp4",
+          "poster": "peradspera-poster.webp",
+          "aspect": 1,
+          "discipline": "Film",
+          "craft": "Video",
+          "blurb": "Short film with original audio.",
+          "accent": "#d4d2cc",
+          "year": 2026
         }
       ];
       const SLIDES = [{ name: "Preview", vb: [16, 10] }, { name: "Inside", vb: [16, 10] }, { name: "Features", vb: [16, 10] }, { name: "Details", vb: [16, 10] }];
+      const slidesFor = p => p.film ? [{ name: "Film", vb: [p.aspect, 1] }] : SLIDES;
       /* ===== helpers ===== */
       const $ = s => document.querySelector(s);
       const app = $("#app"), indexView = $("#indexView"), projectView = $("#projectView");
@@ -1382,6 +1411,12 @@
       if (gf) gf.media = "all";
 
       function art(p, k, thumb, eager, allowVideo) {
+        if (p.film) {
+          if (thumb) {
+            return `<img class="preview" alt="" width="480" height="300" decoding="async" loading="lazy" src="${p.poster}"><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center;font-size:10px;color:#fff;text-shadow:0 1px 4px #000">▶</span>`;
+          }
+          return `<video class="preview" style="object-fit:contain;background:#000;pointer-events:auto" controls playsinline preload="metadata" poster="${p.poster}" src="${p.film}"></video>`;
+        }
         const idx = PROJECTS.indexOf(p);
         const suf = ['', 'b', 'c', 'd'][k];
         const base = `${idx}${suf}`;
@@ -1396,10 +1431,9 @@
         return `<picture><source type="image/webp" srcset="${base}-sm.webp 480w, ${base}.webp 1280w" sizes="(max-width:720px) 46vw, 60vw"><img class="preview" alt="" width="1280" height="800" decoding="async"${prio} src="${poster}"></picture>`;
       }
       /* ===== index field ===== */
-      const films = [{ title: "Home · STARGAZING Verse", label: "STARGAZING", file: "stargazing", aspect: 16 / 9 }, { title: "Per Ad Spera", label: "Per Ad Spera", file: "peradspera", aspect: 1 }];
       let tiles = [], px = 0, py = 0, tx = 0, ty = 0, firstBuild = true, rafId = 0, lastW = 0, lastH = 0, vidsStarted = false;
       function syncVideos() {
-        const active = app.dataset.view === "index" && !document.hidden && !directory.open && !film.open && !reduce;
+        const active = app.dataset.view === "index" && !document.hidden && !directory.open && !reduce;
         stage.querySelectorAll("video.preview-vid").forEach(v => {
           if (active && vidsStarted) {
             if (!v.src && v.dataset.src) v.src = v.dataset.src;
@@ -1415,7 +1449,7 @@
         syncVideos();
       }
       function ensureTick() {
-        if (rafId || reduce || document.hidden || app.dataset.view !== "index" || directory.open || film.open) return;
+        if (rafId || reduce || document.hidden || app.dataset.view !== "index" || directory.open) return;
         rafId = requestAnimationFrame(tick);
       }
       function buildField(force) {
@@ -1424,14 +1458,14 @@
         if (!force && lastW && Math.abs(W - lastW) <= 2 && Math.abs(H - lastH) <= 2) return;
         lastW = W; lastH = H;
         const mobile = W < 720, cols = mobile ? 2 : 3, rows = mobile ? 5 : 3, r = rng(11);
-        const defs = PROJECTS.map((_, pi) => ({ pi, k: 0 })).concat(films.map(movie => ({ movie, k: 0 })));
+        const defs = PROJECTS.map((_, pi) => ({ pi, k: 0 }));
         const cells = mobile ? [[0, 0], [1, 0], [0, 3], [1, 3], [0, 4], [1, 4], [0, 1], [1, 1]] : [[0, 0], [1, 0], [2, 0], [0, 2], [1, 2], [2, 2], [0, 1], [2, 1]];
         const n = Math.min(defs.length, Math.floor(cells.length));
         stage.textContent = ""; tiles = [];
         const cw = W / cols, ch = H / rows;
         for (let i = 0; i < n; i++) {
-          const { pi, k, movie } = defs[i], p = PROJECTS[pi], [c, ro] = cells[i];
-          const asp = movie?.aspect || SLIDES[k].vb[0] / SLIDES[k].vb[1];
+          const { pi, k } = defs[i], p = PROJECTS[pi], [c, ro] = cells[i];
+          const asp = p.aspect || SLIDES[k].vb[0] / SLIDES[k].vb[1];
           let th = ch * (mobile ? .66 + r() * .10 : .58 + r() * .21), tw = th * asp;
           if (tw > cw * (mobile ? .91 : .88)) { tw = cw * (mobile ? .91 : .88); th = tw / asp; }
           const rowBias = mobile ? (ro === 0 ? -ch * .02 : ro === 1 ? -ch * .02 : ro === 3 ? -ch * .04 : ro === 4 ? -ch * .09 : 0) : 0;
@@ -1440,16 +1474,15 @@
           const el = document.createElement("button");
           el.type = "button"; el.className = "tile";
           el.style.width = tw + "px"; el.style.height = th + "px";
-          if (movie) {
-            el.setAttribute("aria-label", "Play " + movie.title);
-            const pW = movie.aspect === 1 ? 400 : 480, pH = movie.aspect === 1 ? 400 : 270;
-            el.innerHTML = `<span class="t-in"><video class="preview preview-vid" muted loop playsinline preload="none" width="${pW}" height="${pH}" poster="${movie.file}-poster.webp" data-src="${movie.file}-preview.mp4"></video></span><span class="t-cap">▶　${movie.label}</span>`;
-            el.onclick = () => playFilm(movie);
+          if (p.film) {
+            el.setAttribute("aria-label", `Play ${p.title}`);
+            const pW = p.aspect === 1 ? 400 : 480, pH = p.aspect === 1 ? 400 : 270;
+            el.innerHTML = `<span class="t-in"><video class="preview preview-vid" muted loop playsinline preload="none" width="${pW}" height="${pH}" poster="${p.poster}" data-src="${p.preview}"></video></span><span class="t-cap">▶　${esc(p.title)}</span>`;
           } else {
             el.setAttribute("aria-label", `${p.title}, ${SLIDES[k].name}. Open project`);
             el.innerHTML = `<span class="t-in">${art(p, k, false, i < 3, true)}</span><span class="t-cap">${esc(p.title)}</span>`;
-            el.addEventListener("click", () => openProject(pi, k, el));
           }
+          el.addEventListener("click", () => openProject(pi, k, el));
           stage.appendChild(el);
           tiles.push({
             el, x: cx - tw / 2, y: cy - th / 2, z: mobile ? -(Math.abs(xn) + Math.abs(yn)) * 35 + (r() - .5) * 80 : -(Math.abs(xn) + Math.abs(yn)) * 90 + (r() - .5) * 200,
@@ -1472,7 +1505,7 @@
       }
       function tick(t) {
         rafId = 0;
-        if (app.dataset.view !== "index" || reduce || document.hidden || directory.open || film.open) return;
+        if (app.dataset.view !== "index" || reduce || document.hidden || directory.open) return;
         px += (tx - px) * .06; py += (ty - py) * .06;
         draw(t);
         rafId = requestAnimationFrame(tick);
@@ -1486,31 +1519,47 @@
       let deck = null, cur = { pi: 0, si: 0 }, busy = false, lastTile = null, suppress = null;
 
       function mountDeck(pi, si) {
-        const p = PROJECTS[pi], el = document.createElement("div");
+        const p = PROJECTS[pi], slides = slidesFor(p), el = document.createElement("div");
         el.className = "deck";
-        const panels = SLIDES.map((s, k) => {
-          const b = document.createElement("button");
-          b.type = "button"; b.className = "panel"; b.dataset.k = k;
-          b.setAttribute("aria-label", `${s.name}, image ${k + 1} of ${SLIDES.length}`);
+        const panels = slides.map((s, k) => {
+          const b = document.createElement(p.film ? "div" : "button");
+          if (!p.film) b.type = "button";
+          b.className = p.film ? "panel panel-film" : "panel";
+          b.dataset.k = k;
+          b.setAttribute("aria-label", p.film ? p.title : `${s.name}, image ${k + 1} of ${slides.length}`);
           b.innerHTML = art(p, k, false, k === si);
-          b.addEventListener("click", onPanelClick);
+          if (!p.film) b.addEventListener("click", onPanelClick);
           el.appendChild(b); return b;
         });
         deckWrap.appendChild(el);
-        const d = { el, panels, pi, pos: si, target: si, sizes: [], centers: [], raf: 0 };
+        const d = { el, panels, pi, slides, pos: si, target: si, sizes: [], centers: [], raf: 0 };
         layoutDeck(d); renderDeck(d);
         return d;
+      }
+      function pauseDeck(d) {
+        if (!d) return;
+        d.el.querySelectorAll("video").forEach(v => v.pause());
+      }
+      function playDeckVideo(d) {
+        if (!d) return;
+        const v = d.el.querySelector("video");
+        if (v && PROJECTS[d.pi].film) {
+          v.muted = false;
+          v.play().catch(() => { });
+        }
       }
       function layoutDeck(d) {
         const w = deckWrap.clientWidth, h = deckWrap.clientHeight;
         const maxH = Math.min(h * .96, 620), maxW = w * (w < 720 ? .84 : .6), gap = Math.max(24, w * .03);
-        d.sizes = SLIDES.map(s => { const a = s.vb[0] / s.vb[1]; let ph = maxH, pw = ph * a; if (pw > maxW) { pw = maxW; ph = pw / a; } return [pw, ph]; });
+        d.sizes = d.slides.map(s => { const a = s.vb[0] / s.vb[1]; let ph = maxH, pw = ph * a; if (pw > maxW) { pw = maxW; ph = pw / a; } return [pw, ph]; });
         d.centers = []; let x = 0;
         d.sizes.forEach((s, k) => { if (k) x += d.sizes[k - 1][0] / 2 + gap + s[0] / 2; d.centers.push(x); });
         d.panels.forEach((el, k) => { const [pw, ph] = d.sizes[k]; el.style.width = pw + "px"; el.style.height = ph + "px"; el.style.marginLeft = -pw / 2 + "px"; el.style.marginTop = -ph / 2 + "px"; });
       }
       function centerAt(d, pos) {
-        const n = d.centers.length, i = clamp(Math.floor(pos), 0, n - 2);
+        const n = d.centers.length;
+        if (n < 2) return d.centers[0] || 0;
+        const i = clamp(Math.floor(pos), 0, n - 2);
         return d.centers[i] + (d.centers[i + 1] - d.centers[i]) * (pos - i);
       }
       function renderDeck(d) {
@@ -1541,33 +1590,46 @@
         const k = +e.currentTarget.dataset.k;
         if (k !== cur.si && deck && !busy) { cur.si = k; deck.target = k; kick(deck); updateLabel(); announceSlide(); }
       }
-      function announceSlide() { announce(`${PROJECTS[cur.pi].title}, ${SLIDES[cur.si].name}, image ${cur.si + 1} of ${SLIDES.length}`); }
+      function announceSlide() {
+        const p = PROJECTS[cur.pi], sl = slidesFor(p);
+        announce(p.film ? `${p.title}, film` : `${p.title}, ${sl[cur.si].name}, image ${cur.si + 1} of ${sl.length}`);
+      }
       function go(delta) {
         if (busy || !deck) return;
-        const n = SLIDES.length, ns = cur.si + delta;
+        const n = deck.slides.length, ns = cur.si + delta;
         if (ns >= 0 && ns < n) { cur.si = ns; deck.target = ns; kick(deck); updateLabel(); announceSlide(); return; }
         const dir = delta > 0 ? 1 : -1;
-        openItem(cur.pi + dir, dir, dir > 0 ? 0 : n - 1);
+        const nextPi = (cur.pi + dir + PROJECTS.length) % PROJECTS.length;
+        const nextLen = slidesFor(PROJECTS[nextPi]).length;
+        switchProject(nextPi, dir > 0 ? 0 : nextLen - 1, dir);
       }
       // drag / swipe
       let drag = null;
       deckWrap.addEventListener("pointerdown", e => {
-        if (!deck || busy) return;
+        if (!deck || busy || e.target.closest("video")) return;
         drag = { x: e.clientX, pos: deck.pos, id: e.pointerId, moved: false };
       });
       deckWrap.addEventListener("pointermove", e => {
         if (!drag || !deck) return;
         const dx = e.clientX - drag.x;
+        const n = deck.slides.length;
         if (!drag.moved && Math.abs(dx) > 7) { drag.moved = true; dragged = true; deckWrap.classList.add("drag"); try { deckWrap.setPointerCapture(drag.id); } catch (_) { } }
-        if (drag.moved) { const step = Math.max(240, (deck.centers[1] || 500) * .86); deck.pos = clamp(drag.pos - dx / step, -.4, SLIDES.length - .6); deck.target = deck.pos; renderDeck(deck); }
+        if (drag.moved) { const step = Math.max(240, (deck.centers[1] || 500) * .86); deck.pos = clamp(drag.pos - dx / step, -.4, n - .6); deck.target = deck.pos; renderDeck(deck); }
       });
       const endDrag = () => {
         if (!drag) return;
         const was = drag.moved; drag = null; deckWrap.classList.remove("drag");
         if (was && deck) {
-          const t = clamp(Math.round(deck.pos), 0, SLIDES.length - 1);
-          if (t !== cur.si) { cur.si = t; updateLabel(); announceSlide(); }
-          deck.target = t; kick(deck);
+          const n = deck.slides.length;
+          if (n === 1) {
+            if (deck.pos > .28) go(1);
+            else if (deck.pos < -.28) go(-1);
+            else { deck.target = 0; kick(deck); }
+          } else {
+            const t = clamp(Math.round(deck.pos), 0, n - 1);
+            if (t !== cur.si) { cur.si = t; updateLabel(); announceSlide(); }
+            deck.target = t; kick(deck);
+          }
           setTimeout(() => { dragged = false; }, 60);
         }
       };
@@ -1586,61 +1648,47 @@
       const thumbs = $("#thumbs");
       PROJECTS.forEach((p, pi) => {
         const b = document.createElement("button");
-        b.type = "button"; b.className = "th"; b.dataset.name = p.title;
-        b.setAttribute("aria-label", `Open ${p.title}`);
+        b.type = "button"; b.className = p.film ? "th th-film" : "th"; b.dataset.name = p.title;
+        b.setAttribute("aria-label", p.film ? `Play ${p.title}` : `Open ${p.title}`);
         b.innerHTML = art(p, 0, true);
         b.addEventListener("click", () => { if (pi !== cur.pi) switchProject(pi, 0, pi > cur.pi ? 1 : -1); });
-        thumbs.appendChild(b);
-      });
-      films.forEach((movie, fi) => {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "th th-film"; b.dataset.name = movie.label;
-        b.setAttribute("aria-label", `Play ${movie.title}`);
-        b.innerHTML = `<img class="preview" alt="" src="${movie.file}-poster.webp"><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center;font-size:10px;color:#fff;text-shadow:0 1px 4px #000">▶</span>`;
-        b.addEventListener("click", () => openItem(PROJECTS.length + fi, 1));
         thumbs.appendChild(b);
       });
       function setActive(pi) {
         [...thumbs.children].forEach((b, i) => b.setAttribute("aria-current", i === pi ? "true" : "false"));
         const b = thumbs.children[pi];
         thumbs.scrollTo({ left: b.offsetLeft - thumbs.clientWidth / 2 + b.offsetWidth / 2, behavior: reduce ? "auto" : "smooth" });
-        const allItems = [...PROJECTS, ...films];
         const adj = $("#adj"); adj.textContent = "";
-        const prevIdx = (pi - 1 + allItems.length) % allItems.length;
-        const nextIdx = (pi + 1) % allItems.length;
+        const prevIdx = (pi - 1 + PROJECTS.length) % PROJECTS.length;
+        const nextIdx = (pi + 1) % PROJECTS.length;
         const mk = (txt, idx, dir) => {
           const b2 = document.createElement("button");
           b2.type = "button";
           b2.textContent = txt;
-          b2.addEventListener("click", () => openItem(idx, dir));
+          b2.addEventListener("click", () => switchProject(idx, 0, dir));
           return b2;
         };
         const sep = document.createElement("i"); sep.textContent = "·";
-        const labelFor = item => item.file ? item.label : item.title;
-        adj.append(mk("← " + labelFor(allItems[prevIdx]), prevIdx, -1), sep, mk(labelFor(allItems[nextIdx]) + " →", nextIdx, 1));
+        adj.append(mk("← " + PROJECTS[prevIdx].title, prevIdx, -1), sep, mk(PROJECTS[nextIdx].title + " →", nextIdx, 1));
       }
-      function openItem(idx, dir, nsi = 0) {
-        const allItems = [...PROJECTS, ...films];
-        const item = allItems[(idx + allItems.length) % allItems.length];
-        if (item.file) {
-          playFilm(item);
-          return;
-        }
-        const pi = PROJECTS.indexOf(item);
-        if (film.open) film.close();
-        if (app.dataset.view === "index") openProject(pi, nsi, null);
-        else if (pi !== cur.pi) switchProject(pi, nsi, dir);
+      function updateLabel() {
+        const p = PROJECTS[cur.pi], sl = slidesFor(p);
+        $("#pKind").textContent = p.film ? "Film" : `${sl[cur.si].name} · ${cur.si + 1}/${sl.length}`;
       }
-      function updateLabel() { $("#pKind").textContent = `${SLIDES[cur.si].name} · ${cur.si + 1}/${SLIDES.length}`; }
       function setChrome(pi, si, animate) {
-        const p = PROJECTS[pi];
-        $("#visit").href = p.url; $("#pTitle").textContent = p.title; $("#pTitle").style.fontSize = (p.slug === "my2026inpictures" || p.slug === "lighteditor") ? "clamp(23px,4vw,56px)" : ""; $("#pSub").textContent = `${p.discipline} — ${p.year}`;
-        $("#pCount").textContent = `${pad2(pi + 1)} / ${pad2(PROJECTS.length + films.length)}`;
+        const p = PROJECTS[pi], sl = slidesFor(p);
+        $("#visit").hidden = !p.url;
+        $("#visit").style.display = p.url ? "" : "none";
+        if (p.url) $("#visit").href = p.url;
+        $("#pTitle").textContent = p.title;
+        $("#pTitle").style.fontSize = (p.slug === "my2026inpictures" || p.slug === "lighteditor") ? "clamp(23px,4vw,56px)" : "";
+        $("#pSub").textContent = `${p.subtitle || p.discipline} — ${p.year}`;
+        $("#pCount").textContent = `${pad2(pi + 1)} / ${pad2(PROJECTS.length)}`;
         $("#pBlurb").textContent = p.blurb; $("#pYear").textContent = p.year; $("#pDisc").textContent = p.discipline; $("#pCraft").textContent = p.craft;
         updateLabel(); setActive(pi); app.style.setProperty("--accent", p.accent);
         if (animate) ["#titleBlock", "#meta"].forEach(s => $(s).animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(500), delay: D(220), fill: "backwards" }));
         document.title = `${p.title} · Shine Ahuja`;
-        announce(`${p.title}, project ${pi + 1} of ${PROJECTS.length}. ${SLIDES[si].name}, image ${si + 1} of ${SLIDES.length}`);
+        announce(p.film ? `${p.title}, item ${pi + 1} of ${PROJECTS.length}. Film` : `${p.title}, item ${pi + 1} of ${PROJECTS.length}. ${sl[si].name}, image ${si + 1} of ${sl.length}`);
       }
       function setHash(h) { suppress = h; if (location.hash.slice(1) !== h) location.hash = h; else suppress = null; }
 
@@ -1663,15 +1711,17 @@
           deck.panels.forEach(el => { if (el !== hero) el.animate([{ opacity: 0 }, { opacity: +el.style.opacity || 0 }], { duration: D(600), delay: D(500), fill: "backwards" }); });
           const fly = document.createElement("div"); fly.className = "fly";
           Object.assign(fly.style, { left: pr.left + "px", top: pr.top + "px", width: pr.width + "px", height: pr.height + "px" });
-          fly.innerHTML = art(PROJECTS[pi], si, true); document.body.appendChild(fly);
+          fly.innerHTML = PROJECTS[pi].film ? `<img class="preview" style="object-fit:contain;background:#000" alt="" src="${PROJECTS[pi].poster}">` : art(PROJECTS[pi], si, true);
+          document.body.appendChild(fly);
           fly.animate([{ transform: `translate(${tr.left - pr.left}px,${tr.top - pr.top}px) scale(${tr.width / pr.width},${tr.height / pr.height})` }, { transform: "none" }], { duration: D(850), easing: EASE })
-            .onfinish = () => { fly.remove(); hero.style.visibility = ""; busy = false; $("#pTitle").focus({ preventScroll: true }); };
+            .onfinish = () => { fly.remove(); hero.style.visibility = ""; busy = false; playDeckVideo(deck); $("#pTitle").focus({ preventScroll: true }); };
         } else {
-          hero.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(400) }).onfinish = () => { busy = false; };
+          hero.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(400) }).onfinish = () => { busy = false; playDeckVideo(deck); };
         }
       }
       function closeProject() {
         if (busy || app.dataset.view !== "project") return; busy = true;
+        pauseDeck(deck);
         app.dataset.view = "index"; indexView.hidden = false;
         syncVideos(); ensureTick();
         document.title = "Shine Ahuja";
@@ -1687,13 +1737,14 @@
       function switchProject(npi, nsi, dir) {
         if (busy || !deck || app.dataset.view !== "project") return; busy = true;
         const old = deck; cur = { pi: npi, si: nsi };
+        pauseDeck(old);
         old.el.style.pointerEvents = "none";
         deck = mountDeck(npi, nsi); setChrome(npi, nsi, true); setHash(PROJECTS[npi].slug);
         const t = D(780);
         old.el.animate([{ transform: "translate3d(0,0,0) rotateY(0)", opacity: 1 }, { transform: `translate3d(${-dir * 38}%,0,-300px) rotateY(${dir * 40}deg)`, opacity: 0 }], { duration: t, easing: EASE, fill: "forwards" })
           .onfinish = () => { cancelAnimationFrame(old.raf); old.el.remove(); };
         deck.el.animate([{ transform: `translate3d(${dir * 38}%,0,-300px) rotateY(${-dir * 40}deg)`, opacity: 0 }, { transform: "translate3d(0,0,0) rotateY(0)", opacity: 1 }], { duration: t, easing: EASE })
-          .onfinish = () => { busy = false; };
+          .onfinish = () => { busy = false; playDeckVideo(deck); };
       }
 
       /* ===== routing, keys, misc ===== */
@@ -1705,8 +1756,7 @@
       addEventListener("hashchange", () => { if (suppress === location.hash.slice(1)) { suppress = null; return; } route(); });
       $("#back").addEventListener("click", closeProject);
       const directory = $("#directory"), dirList = $("#dirList"), navIndex = $("#navIndex");
-      const allItems = [...PROJECTS, ...films];
-      $("#dirCount").textContent = `Selected work · ${pad2(allItems.length)} entries · 2026`;
+      $("#dirCount").textContent = `Selected work · ${pad2(PROJECTS.length)} entries · 2026`;
       let dirClosing = false;
       function openDirectory() {
         if (directory.open) return;
@@ -1736,17 +1786,16 @@
       $("#exitIndex").onclick = () => closeDirectory();
       directory.addEventListener("cancel", e => { e.preventDefault(); closeDirectory(); });
       directory.addEventListener("click", e => { if (e.target === directory) closeDirectory(); });
-      allItems.forEach((item, i) => {
+      PROJECTS.forEach((item, i) => {
         const row = document.createElement("button");
         row.type = "button";
         row.className = "entry";
         row.style.setProperty("--entry-accent", item.accent || "var(--ink)");
         row.style.transitionDelay = reduce ? "0ms" : `${Math.min(i * 30, 210)}ms`;
-        row.innerHTML = `<span class="e-num">${pad2(i + 1)}</span><span class="e-title">${esc(item.title)}</span><small>${item.file ? "Film" : esc(item.discipline)} ↗</small>`;
+        row.innerHTML = `<span class="e-num">${pad2(i + 1)}</span><span class="e-title">${esc(item.title)}</span><small>${esc(item.discipline)} ↗</small>`;
         row.onmouseenter = row.onfocus = () => directory.style.setProperty("--dir-accent", item.accent || "var(--ink)");
         row.onclick = () => {
           closeDirectory(() => {
-            if (item.file) return playFilm(item);
             function select() {
               if (busy) return requestAnimationFrame(select);
               if (app.dataset.view === "index") openProject(i, 0, null);
@@ -1759,64 +1808,15 @@
       });
       document.querySelector(".mark").addEventListener("click", e => { e.preventDefault(); closeProject(); });
       addEventListener("keydown", e => {
-        if (e.metaKey || e.ctrlKey || e.altKey) return;
-        if (film.open) {
-          if (e.key === "Escape") { e.preventDefault(); film.close(); }
-          else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-            if (e.target === video && e.key === "ArrowRight") return;
-            e.preventDefault();
-            openItem(curFilmIdx + 1, 1);
-          } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-            if (e.target === video && e.key === "ArrowLeft") return;
-            e.preventDefault();
-            openItem(curFilmIdx - 1, -1);
-          }
-          return;
-        }
-        if (document.querySelector("dialog[open]") || app.dataset.view !== "project") return;
-        if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
-        else if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
-        else if (e.key === "ArrowDown") { e.preventDefault(); if (!busy) openItem(cur.pi + 1, 1); }
-        else if (e.key === "ArrowUp") { e.preventDefault(); if (!busy) openItem(cur.pi - 1, -1); }
+        if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]") || app.dataset.view !== "project") return;
+        const onVideo = document.activeElement?.tagName === "VIDEO";
+        if (e.key === "ArrowRight") { if (onVideo) return; e.preventDefault(); go(1); }
+        else if (e.key === "ArrowLeft") { if (onVideo) return; e.preventDefault(); go(-1); }
+        else if (e.key === "ArrowDown") { e.preventDefault(); if (!busy) switchProject((cur.pi + 1) % PROJECTS.length, 0, 1); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); if (!busy) switchProject((cur.pi - 1 + PROJECTS.length) % PROJECTS.length, 0, -1); }
         else if (e.key === "Escape" || e.key === "Backspace") { e.preventDefault(); closeProject(); }
       });
       $("#tagline").innerHTML = `Shine Ahuja<span>Computer science undergraduate</span>`;
-
-      const film = $("#film"), video = $("#film video"), filmAdj = $("#filmAdj");
-      let curFilmIdx = PROJECTS.length;
-      function renderFilmNav(item) {
-        const fi = films.indexOf(item);
-        curFilmIdx = PROJECTS.length + fi;
-        const all = [...PROJECTS, ...films];
-        const prevIdx = (curFilmIdx - 1 + all.length) % all.length;
-        const nextIdx = (curFilmIdx + 1) % all.length;
-        const labelFor = x => x.file ? x.label : x.title;
-        $("#filmTitle").textContent = item.label || item.title;
-        $("#filmCount").textContent = `${pad2(curFilmIdx + 1)} / ${pad2(all.length)} · Film`;
-        filmAdj.textContent = "";
-        const mk = (txt, idx, dir) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.textContent = txt;
-          b.onclick = () => openItem(idx, dir);
-          return b;
-        };
-        const sep = document.createElement("i"); sep.textContent = "·";
-        filmAdj.append(mk("← " + labelFor(all[prevIdx]), prevIdx, -1), sep, mk(labelFor(all[nextIdx]) + " →", nextIdx, 1));
-      }
-      function playFilm(movie) {
-        video.pause();
-        video.src = movie.file + ".mp4?v=2";
-        film.setAttribute("aria-label", movie.title);
-        renderFilmNav(movie);
-        if (!film.open) film.showModal();
-        syncVideos();
-        video.muted = false;
-        video.play().catch(() => { });
-      }
-      $("#dismiss").onclick = () => film.close();
-      film.onclose = () => { if (!film.open) { video.pause(); syncVideos(); ensureTick(); } };
-      film.onclick = e => { if (e.target === film) film.close(); };
       document.addEventListener("visibilitychange", () => { syncVideos(); ensureTick(); });
       let rz;
       addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { buildField(false); if (deck) { layoutDeck(deck); renderDeck(deck); } }); });
