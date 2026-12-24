@@ -229,7 +229,7 @@ const PROJECTS=[
     "year": 2026
   }
 ];
-const SLIDES=[{name:"Preview",vb:[16,10]},{name:"Inside",vb:[16,10]}];
+const SLIDES=[{name:"Preview",vb:[16,10]},{name:"Inside",vb:[16,10]},{name:"Features",vb:[16,10]},{name:"Details",vb:[16,10]}];
   /* ===== helpers ===== */
   const $ = s => document.querySelector(s);
   const app = $("#app"), indexView = $("#indexView"), projectView = $("#projectView");
@@ -246,7 +246,7 @@ const SLIDES=[{name:"Preview",vb:[16,10]},{name:"Inside",vb:[16,10]}];
   const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); };
 
 function art(p,k){
-return `<img class="preview" alt="" src="${PROJECTS.indexOf(p)}${k?'b':''}.jpg">`
+return `<img class="preview" alt="" src="${PROJECTS.indexOf(p)}${['','b','c','d'][k]}.jpg">`
 }
   /* ===== index field ===== */
   const films=[{title:"Home · STARGAZING Verse",label:"STARGAZING",file:"stargazing",aspect:16/9},{title:"Per Ad Spera",label:"Per Ad Spera",file:"peradspera",aspect:1}];
@@ -254,14 +254,9 @@ return `<img class="preview" alt="" src="${PROJECTS.indexOf(p)}${k?'b':''}.jpg">
   function buildField() {
     const W = field.clientWidth, H = field.clientHeight;
     if (!W || !H) return;
-    const mobile = W < 720, cols = mobile ? 3 : 4, rows = mobile ? 5 : 4, r = rng(11);
-    const ks = [0,1];
-    const covers = PROJECTS.map((_, pi) => ({ pi, k: 0 }));
-    const rest = []; PROJECTS.forEach((_, pi) => ks.forEach(k => { if (k) rest.push({ pi, k }); }));
-    const defs = covers.concat(shuffle(rest, r),films.map(movie=>({movie,k:0})));
-    const centre = mobile ? [[0, 2], [1, 2], [2, 2]] : [[1,1],[2,1],[1,2],[2,2]];
-    const cells = []; for (let ro = 0; ro < rows; ro++) for (let c = 0; c < cols; c++) if (!centre.some(([a, b]) => a === c && b === ro)) cells.push([c, ro]);
-    shuffle(cells, r);
+    const mobile=W<720, cols=mobile?2:3, rows=mobile?5:3,r=rng(11);
+    const defs=PROJECTS.map((_,pi)=>({pi,k:0})).concat(films.map(movie=>({movie,k:0})));
+    const cells=mobile?[[0,0],[1,0],[0,3],[1,3],[.5,4],[0,1],[1,1]]:[[0,0],[1,0],[2,0],[.38,2],[1.62,2],[0,1],[2,1]];
     const n = Math.min(defs.length, Math.floor(cells.length));
     stage.textContent = ""; tiles = [];
     const cw = W / cols, ch = H / rows;
@@ -269,8 +264,8 @@ return `<img class="preview" alt="" src="${PROJECTS.indexOf(p)}${k?'b':''}.jpg">
       const { pi, k, movie } = defs[i], p = PROJECTS[pi], [c, ro] = cells[i];
       const asp = movie?.aspect || SLIDES[k].vb[0] / SLIDES[k].vb[1];
       let th = ch * (.58 + r() * .21), tw = th * asp;
-      if (tw > cw * .88) { tw = cw * .88; th = tw / asp; }
-      const cx = (c + .5) * cw + (r() - .5) * cw * .14, cy = (ro + .5) * ch + (r() - .5) * ch * .09;
+      if (tw > cw * (mobile?.77:.88)) { tw = cw * (mobile?.77:.88); th = tw / asp; }
+      const cx = (c + .5) * cw + (r() - .5) * cw * (mobile?.05:.14), cy = (ro + .5) * ch + (r() - .5) * ch * .09;
       const xn = (cx - W / 2) / (W / 2), yn = (cy - H / 2) / (H / 2);
       const el = document.createElement("button");
       el.type = "button"; el.className = "tile";
@@ -541,7 +536,7 @@ $("#tagline").innerHTML = `<small>Selected work · 2026</small>Shine Ahuja<span>
 
   const film=$("#film"),video=$("#film video")
   function playFilm(movie){
-    video.src=movie.file+".mp4";
+    video.src=movie.file+".mp4?v=2";
     film.setAttribute("aria-label",movie.title);
     film.showModal();
     video.muted=false;
