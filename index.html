@@ -117,8 +117,8 @@ html{color-scheme:dark} .field{inset:54px 0 22px}.tagline{width:90%;font-size:cl
 .tagline span{display:block;font:400 13px var(--ui);letter-spacing:0;color:#ccc7d3;margin-top:10px}
 #visit{color:var(--accent);display:inline-block;margin-top:10px;font:500 13px var(--ui);text-underline-offset:4px}
 @media(max-width:720px){.top{grid-template-columns:auto 1fr}.top nav{gap:12px}.top a{font-size:9px}.titleblock{bottom:210px}.deckwrap{bottom:330px}.tagline span{font-size:11px}}
-#watch{pointer-events:auto;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#19191f;border:1px solid #48484e;border-radius:30px;font:500 12px var(--ui);padding:11px 18px}#watch:hover{background:#35353c}.field{bottom:58px}dialog{width:min(92vw,1080px);background:#111116;color:white;border:0;padding:12px}dialog::backdrop{background:#000e}video{display:block;width:100%;max-height:78dvh}dialog button{float:right;padding:6px 0 12px}
-</style></head><body>
+.films{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px}.films button{pointer-events:auto;white-space:nowrap;background:#19191f;border:1px solid #48484e;border-radius:30px;font:500 12px var(--ui);padding:11px 18px}.films button:hover{background:#35353c}.field{bottom:58px}dialog{width:min(92vw,1080px);background:#111116;color:white;border:0;padding:12px}dialog::backdrop{background:#000e}video{display:block;width:100%;max-height:78dvh}dialog button{float:right;padding:6px 0 12px}
+@media(max-width:540px){.films button{padding:10px 9px;font-size:10px}.films small{display:none}}</style></head><body>
 
 <div id="app" data-view="index">
   <header class="top">
@@ -140,7 +140,7 @@ html{color-scheme:dark} .field{inset:54px 0 22px}.tagline{width:90%;font-size:cl
   <main>
     <section class="view" id="indexView" aria-label="Project index">
       <div class="field" id="field"><div class="stage" id="stage"></div></div>
-      <button id="watch">▶　Home · STARGAZING Verse　 /　0:26</button>
+      <div class="films"><button id="watch">▶　Home · STARGAZING Verse<small>　 /　0:26</small></button><button id="second">▶　Per Ad Spera<small>　 /　0:21</small></button></div>
 <dialog id="film" aria-label="Home – STARGAZING Verse"><button id="dismiss">Close ×</button><video playsinline controls preload="none" src="stargazing.mp4"></video></dialog>
 <p class="tagline" id="tagline"></p>
     </section>
@@ -619,7 +619,7 @@ $("#tagline").innerHTML = `<small>Selected work · 2026</small>Shine Ahuja<span>
 
 
   const film=$("#film"),video=$("video")
-  $("#watch").onclick=()=>{film.showModal();video.play().catch(()=>{})}
+  for(const btn of document.querySelectorAll(".films button")) btn.onclick=()=>{video.src=btn.id==="watch"?"stargazing.mp4":"peradspera.mp4";film.setAttribute("aria-label",btn.textContent);film.showModal();video.play().catch(()=>{})}
   $("#dismiss").onclick=()=>film.close()
   film.onclose=()=>video.pause()
   film.onclick=e=>{if(e.target===film)film.close()}
