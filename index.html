@@ -118,7 +118,8 @@ html{color-scheme:dark} .field{inset:54px 0 22px}.tagline{width:90%;font-size:cl
 #visit{color:var(--accent);display:inline-block;margin-top:10px;font:500 13px var(--ui);text-underline-offset:4px}
 @media(max-width:720px){.top{grid-template-columns:auto 1fr}.top nav{gap:12px}.top a{font-size:9px}.titleblock{bottom:210px}.deckwrap{bottom:330px}.tagline span{font-size:11px}}
 .films{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px}.films button{pointer-events:auto;white-space:nowrap;background:#19191f;border:1px solid #48484e;border-radius:30px;font:500 12px var(--ui);padding:11px 18px}.films button:hover{background:#35353c}.field{bottom:58px}dialog{width:min(92vw,1080px);background:#111116;color:white;border:0;padding:12px}dialog::backdrop{background:#000e}video{display:block;width:100%;max-height:78dvh}dialog button{float:right;padding:6px 0 12px}
-@media(max-width:540px){.films button{padding:10px 9px;font-size:10px}.films small{display:none}}</style></head><body>
+@media(max-width:540px){.films button{padding:10px 9px;font-size:10px}.films small{display:none}}.preview{display:block;width:100%;height:100%;object-fit:cover;border-radius:5px;outline:1px solid #ffffff30;pointer-events:none}.tile .t-cap{opacity:1;color:#e2e0eb;left:50%;transform:translateX(-50%);letter-spacing:.03em}.th{width:50px}.tile:hover .preview{outline-color:white}@media(max-width:720px){.tile .t-cap{font-size:8px;text-transform:none}.th{width:37px}}
+</style></head><body>
 
 <div id="app" data-view="index">
   <header class="top">
@@ -178,17 +179,7 @@ const PROJECTS=[
     "discipline": "Photo editor",
     "craft": "Web",
     "blurb": "Give photos and clips the grain and color of an early digital camera, right in your browser.",
-    "bg": "#482044",
-    "ink": "#482044",
-    "fg": "#fffaf4",
-    "acc": "#ff92c8",
     "accent": "#ff92c8",
-    "shape": "ring",
-    "alt": "circle",
-    "lines": [
-      "Digital",
-      "nostalgia"
-    ],
     "year": 2026
   },
   {
@@ -198,17 +189,7 @@ const PROJECTS=[
     "discipline": "Slideshow",
     "craft": "Web",
     "blurb": "Turn a year of photos into a slideshow with captions, music and transitions. Your photos stay on your device.",
-    "bg": "#70311a",
-    "ink": "#70311a",
-    "fg": "#fffaf4",
-    "acc": "#ffac63",
     "accent": "#ffac63",
-    "shape": "blocks",
-    "alt": "circle",
-    "lines": [
-      "A year in",
-      "photos"
-    ],
     "year": 2026
   },
   {
@@ -218,17 +199,7 @@ const PROJECTS=[
     "discipline": "Racing game",
     "craft": "Three.js",
     "blurb": "Race through eight snowy stages after dark. Take on a timed sprint or keep driving in endless mode.",
-    "bg": "#133c68",
-    "ink": "#133c68",
-    "fg": "#fffaf4",
-    "acc": "#83cbff",
     "accent": "#83cbff",
-    "shape": "half",
-    "alt": "circle",
-    "lines": [
-      "Winter",
-      "rally"
-    ],
     "year": 2026
   },
   {
@@ -238,17 +209,7 @@ const PROJECTS=[
     "discipline": "Dev tools",
     "craft": "Windows",
     "blurb": "Start and stop local servers from the Windows system tray. Check ports, uptime and network addresses at a glance.",
-    "bg": "#214337",
-    "ink": "#214337",
-    "fg": "#fffaf4",
-    "acc": "#bcef79",
     "accent": "#bcef79",
-    "shape": "bars",
-    "alt": "circle",
-    "lines": [
-      "Local",
-      "servers"
-    ],
     "year": 2026
   },
   {
@@ -258,44 +219,11 @@ const PROJECTS=[
     "discipline": "SSH client",
     "craft": "Windows",
     "blurb": "Keep server details and keys in a local encrypted vault. Connect with one click or a short terminal command.",
-    "bg": "#35296b",
-    "ink": "#35296b",
-    "fg": "#fffaf4",
-    "acc": "#bfabff",
     "accent": "#bfabff",
-    "shape": "arch",
-    "alt": "circle",
-    "lines": [
-      "Private",
-      "keys"
-    ],
     "year": 2026
   }
 ];
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  const SLIDES = [
-    { name: "Key art",  vb: [400, 500] },
-    { name: "Headline", vb: [640, 400] },
-    { name: "Wordmark", vb: [640, 400] },
-    { name: "Detail",   vb: [400, 400] }
-  ];
-
+const SLIDES=[{name:"Preview",vb:[16,10]},{name:"Inside",vb:[16,10]}];
   /* ===== helpers ===== */
   const $ = s => document.querySelector(s);
   const app = $("#app"), indexView = $("#indexView"), projectView = $("#projectView");
@@ -311,56 +239,20 @@ const PROJECTS=[
   let toastT;
   const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); };
 
-  /* ===== generated art ===== */
-  function shp(kind, cx, cy, r, fill) {
-    switch (kind) {
-      case "circle": return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`;
-      case "arch":   return `<path d="M${cx - r} ${cy + r}V${cy}A${r} ${r} 0 0 1 ${cx + r} ${cy}V${cy + r}Z" fill="${fill}"/>`;
-      case "half":   return `<path d="M${cx - r} ${cy + r / 2}A${r} ${r} 0 0 1 ${cx + r} ${cy + r / 2}Z" fill="${fill}"/>`;
-      case "ring":   return `<circle cx="${cx}" cy="${cy}" r="${r * .82}" fill="none" stroke="${fill}" stroke-width="${r * .36}"/>`;
-      case "bars":   return [0, 1, 2, 3].map(i => `<rect x="${cx - r}" y="${cy - r + i * r / 2}" width="${2 * r}" height="${r * .34}" fill="${fill}"/>`).join("");
-      default:       return `<rect x="${cx - r}" y="${cy - r}" width="${r}" height="${r}" fill="${fill}"/><circle cx="${cx + r / 2}" cy="${cy - r / 2}" r="${r / 2}" fill="${fill}"/><rect x="${cx}" y="${cy}" width="${r}" height="${r}" fill="${fill}"/>`;
-    }
-  }
-  const onColor = (hex, p) => { const n = parseInt(hex.slice(1), 16), l = .299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255); return l > 150 ? p.ink : p.fg; };
-  const artCache = new Map();
-  function art(p, k, slice) {
-    const key = p.slug + k + (slice ? "s" : "");
-    if (artCache.has(key)) return artCache.get(key);
-    const [W, H] = SLIDES[k].vb;
-    let b = "";
-    if (k === 0) {
-      b = `<rect width="${W}" height="${H}" fill="${p.bg}"/>${shp(p.shape, 200, 335, 128, p.acc)}${shp(p.alt, 92, 168, 32, p.fg)}` +
-          `<text x="28" y="58" font-family="Instrument Serif,Georgia,serif" font-size="36" fill="${p.fg}">${esc(p.title)}</text>` +
-          `<text x="28" y="${H - 24}" font-family="Geist,system-ui,sans-serif" font-size="10" letter-spacing="1.6" fill="${p.fg}" opacity=".7">SHINE AHUJA · ${p.year}</text>`;
-    } else if (k === 1) {
-      const n = p.lines.length, fs = n > 2 ? 72 : 90, y0 = (H - n * fs * 1.02) / 2 + fs * .84, tc = onColor(p.acc, p);
-      b = `<rect width="${W}" height="${H}" fill="${p.acc}"/>` + p.lines.map((l, i) =>
-        `<text x="44" y="${y0 + i * fs * 1.02}" font-family="Geist,system-ui,sans-serif" font-weight="600" font-size="${fs}" letter-spacing="-3" fill="${tc}">${esc(l)}</text>`).join("");
-    } else if (k === 2) {
-      b = `<rect width="${W}" height="${H}" style="fill:color-mix(in srgb, ${p.acc} 22%, #fff)"/>${shp(p.shape, 320, 150, 38, p.ink)}` +
-          `<text x="320" y="262" text-anchor="middle" font-family="Geist,system-ui,sans-serif" font-weight="600" font-size="48" letter-spacing="-2" fill="${p.ink}">${esc(p.title.toLowerCase())}</text>`;
-    } else {
-      const seq = [p.shape, p.alt, "circle", "ring", "bars", "blocks", p.alt, p.shape, "half"];
-      b = `<rect width="${W}" height="${H}" fill="${p.fg}"/>`;
-      for (let i = 0; i < 9; i++) b += shp(seq[i], 70 + (i % 3) * 130, 70 + Math.floor(i / 3) * 130, 40, i % 2 ? p.acc : p.ink);
-    }
-    const out = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="${slice ? "xMidYMid slice" : "xMidYMid meet"}" aria-hidden="true" focusable="false">${b}</svg>`;
-    artCache.set(key, out);
-    return out;
-  }
-
+function art(p,k){
+return `<img class="preview" alt="" src="${PROJECTS.indexOf(p)}${k?'b':''}.jpg">`
+}
   /* ===== index field ===== */
   let tiles = [], px = 0, py = 0, tx = 0, ty = 0, firstBuild = true;
   function buildField() {
     const W = field.clientWidth, H = field.clientHeight;
     if (!W || !H) return;
-    const mobile = W < 720, cols = mobile ? 3 : 5, rows = mobile ? 5 : 4, r = rng(11);
-    const ks = mobile ? [0, 1] : [0, 1, 2];
+    const mobile = W < 720, cols = mobile ? 3 : 4, rows = mobile ? 5 : 4, r = rng(11);
+    const ks = [0,1];
     const covers = PROJECTS.map((_, pi) => ({ pi, k: 0 }));
     const rest = []; PROJECTS.forEach((_, pi) => ks.forEach(k => { if (k) rest.push({ pi, k }); }));
     const defs = covers.concat(shuffle(rest, r));
-    const centre = mobile ? [[0, 2], [1, 2], [2, 2]] : [[1,1],[2,1],[3,1],[1,2],[2,2],[3,2]];
+    const centre = mobile ? [[0, 2], [1, 2], [2, 2]] : [[1,1],[2,1],[1,2],[2,2]];
     const cells = []; for (let ro = 0; ro < rows; ro++) for (let c = 0; c < cols; c++) if (!centre.some(([a, b]) => a === c && b === ro)) cells.push([c, ro]);
     shuffle(cells, r);
     const n = Math.min(defs.length, Math.floor(cells.length));
@@ -369,9 +261,9 @@ const PROJECTS=[
     for (let i = 0; i < n; i++) {
       const { pi, k } = defs[i], p = PROJECTS[pi], [c, ro] = cells[i];
       const asp = SLIDES[k].vb[0] / SLIDES[k].vb[1];
-      let th = ch * (.5 + r() * .32), tw = th * asp;
+      let th = ch * (.58 + r() * .21), tw = th * asp;
       if (tw > cw * .88) { tw = cw * .88; th = tw / asp; }
-      const cx = (c + .5) * cw + (r() - .5) * cw * .22, cy = (ro + .5) * ch + (r() - .5) * ch * .22;
+      const cx = (c + .5) * cw + (r() - .5) * cw * .14, cy = (ro + .5) * ch + (r() - .5) * ch * .09;
       const xn = (cx - W / 2) / (W / 2), yn = (cy - H / 2) / (H / 2);
       const el = document.createElement("button");
       el.type = "button"; el.className = "tile";
@@ -626,7 +518,7 @@ $("#tagline").innerHTML = `<small>Selected work · 2026</small>Shine Ahuja<span>
   let rz;
   addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { buildField(); if (deck) { layoutDeck(deck); renderDeck(deck); } }); });
   buildField(); requestAnimationFrame(tick);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { artCache.clear(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {  });
   route();
 })();
 </script>
