@@ -31,10 +31,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link id="gfonts" rel="stylesheet" media="print"
     href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Instrument+Serif&display=swap">
-  <noscript>
-    <link rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Instrument+Serif&display=swap">
-  </noscript>
+  <noscript><link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Instrument+Serif&display=swap"></noscript>
   <style>
     /* Layout: full-viewport stage, no page scroll. Index = sparse 3D tile field;
    project = centred 3D carousel, serif title bottom-left, meta bottom-right,
@@ -1300,33 +1298,35 @@
   </dialog>
   <script>
     (() => {
-               st PROJECTS = [
-        "slug": "y2kdigicam",
-        le": "Y2K Digicam",
-                    ": "https://y2kd          am.github.io/",
-        "discipline": "Photo editor",
-        "craft": "Web",
-        "blurb": "Giv          otos and clips the gr          and color of          ea        y           tal camera, right in your br          r.",
-        "accent": "#ff92c                    "year": 2026
+      const PROJECTS = [
+        {
+          "slug": "y2kdigicam",
+          "title": "Y2K Digicam",
+          "url": "https://y2kdigicam.github.io/",
+          "discipline": "Photo editor",
+          "craft": "Web",
+          "blurb": "Give photos and clips the grain and color of an early digital camera, right in your browser.",
+          "accent": "#ff92c8",
+          "year": 2026
         },
-    {
-      "slug": "my2026inpictur          
-          "titl          "My 2026 in Pictures",
+        {
+          "slug": "my2026inpictures",
+          "title": "My 2026 in Pictures",
           "url": "https://my2026inpictures.github.io/",
-      "discipline": "Slideshow",
-      "craft": "Web",
-      "blurb": "Tu         a         ar          photos into a sli          ow with captions,          ic and transitions. Your photos stay on yo          evice.",
-      "accent": ac63",
-          "yea          2026
-    },
-    {
-      "slug": "rally",
-      "title": "−34°",
-      "url": "https://ahjshi          ithub.io/-34/",
-      "preview": "        lly        re          .mp4",
-      "dis          ine": "Racing game",
-      "craft": "Three.js",
-      "bl          : "Race through eight snowy          ges after dark.Take          a timed sprint or keep driving in endless mode.",
+          "discipline": "Slideshow",
+          "craft": "Web",
+          "blurb": "Turn a year of photos into a slideshow with captions, music and transitions. Your photos stay on your device.",
+          "accent": "#ffac63",
+          "year": 2026
+        },
+        {
+          "slug": "rally",
+          "title": "−34°",
+          "url": "https://ahjshine.github.io/-34/",
+          "preview": "rally-preview.mp4",
+          "discipline": "Racing game",
+          "craft": "Three.js",
+          "blurb": "Race through eight snowy stages after dark. Take on a timed sprint or keep driving in endless mode.",
           "accent": "#83cbff",
           "year": 2026
         },
@@ -1406,11 +1406,11 @@
       let toastT;
       const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); };
 
-      /* Load webfonts without blo        g first paint (CSP-safe, no in          andler) */
+      /* Load webfonts without blocking first paint (CSP-safe, no inline handler) */
       const gf = document.getElementById("gfonts");
-      if           f.media = "all";
+      if (gf) gf.media = "all";
 
-      function art(p, k, thumb, eager, allowVi          
+      function art(p, k, thumb, eager, allowVideo) {
         if (p.film) {
           if (thumb) {
             return `<img class="preview" alt="" width="480" height="300" decoding="async" loading="lazy" src="${p.poster}"><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center;font-size:10px;color:#fff;text-shadow:0 1px 4px #000">▶</span>`;
@@ -1418,13 +1418,17 @@
           return `<video class="preview" style="object-fit:contain;background:#000;pointer-events:auto" controls playsinline preload="metadata" poster="${p.poster}" src="${p.film}"></video>`;
         }
         const idx = PROJECTS.indexOf(p);
-        const suf = ['', 'b', 'c'[k];
-        const ba s e = `${idx}${suf}`;
-        c o nst   poster = `${base}.jpg`;             if (allowVideo && !thumb && k === 0 && p.preview && !reduce) {
-          ret          video class="preview preview-vid" style = "object-fit: c ont a in;background:#000" muted loop playsinline preload = "none" width = "56 0 " heig          0" poster="${ base } -sm.webp" data-src="${ p.preview } "></video>`;
+        const suf = ['', 'b', 'c', 'd'][k];
+        const base = `${idx}${suf}`;
+        const poster = `${base}.jpg`;
+        if (allowVideo && !thumb && k === 0 && p.preview && !reduce) {
+          return `<video class="preview preview-vid" style="object-fit:contain;background:#000" muted loop playsinline preload="none" width="560" height="350" poster="${base}-sm.webp" data-src="${p.preview}"></video>`;
         }
-      if (thumb) {
-        return `<pi          <source type="image/webp" srcset="${base}-s          "><img class="preview" alt="" width="480" height="300" de          =" async"  lo            azy" src="${poster}"></pictur e>`;
+        if (thumb) {
+          return `<picture><source type="image/webp" srcset="${base}-sm.webp"><img class="preview" alt="" width="480" height="300" decoding="async" loading="lazy" src="${poster}"></picture>`;
+        }
+        const prio = eager ? ` fetchpriority="high"` : ` loading="lazy"`;
+        return `<picture><source type="image/webp" srcset="${base}-sm.webp 480w, ${base}.webp 1280w" sizes="(max-width:720px) 46vw, 60vw"><img class="preview" alt="" width="1280" height="800" decoding="async"${prio} src="${poster}"></picture>`;
       }
       /* ===== index field ===== */
       let tiles = [], px = 0, py = 0, tx = 0, ty = 0, firstBuild = true, rafId = 0, lastW = 0, lastH = 0, vidsStarted = false;
@@ -1437,9 +1441,11 @@
           } else {
             v.pause();
           }
-                      }
-        function startPreviewVideos()               if (vidsStarted || reduce) return;
-        vidsStart          rue;
+        });
+      }
+      function startPreviewVideos() {
+        if (vidsStarted || reduce) return;
+        vidsStarted = true;
         syncVideos();
       }
       function ensureTick() {
@@ -1477,24 +1483,24 @@
             el.innerHTML = `<span class="t-in">${art(p, k, false, i < 3, true)}</span><span class="t-cap">${esc(p.title)}</span>`;
           }
           el.addEventListener("click", () => openProject(pi, k, el));
-          stage.          Child(el);
+          stage.appendChild(el);
           tiles.push({
-            el          x - tw / 2, y: cy - th / 2, z: mobile ? -(Math.ab          + Math.abs(yn)) * 35 + (r() - .5)        0 :       Ma      .abs(xn) + Math.abs        ) * 90 + (r() - .5)        00,
-            ry: -          4 + (r() - .5) * 10, rx: yn * 9          ) - .5) * 6, rz: (r() - .5) * 4, ph: r() * 6.28
+            el, x: cx - tw / 2, y: cy - th / 2, z: mobile ? -(Math.abs(xn) + Math.abs(yn)) * 35 + (r() - .5) * 80 : -(Math.abs(xn) + Math.abs(yn)) * 90 + (r() - .5) * 200,
+            ry: -xn * 34 + (r() - .5) * 10, rx: yn * 9 + (r() - .5) * 6, rz: (r() - .5) * 4, ph: r() * 6.28
           });
-          if (firstBuild && !re          el.firstChild.animate([{ opacity: 0, transform: "scale(.82)" }, { opacity         tr        orm: "scale(1)" }],
-            { dur      io       700, delay: 60 + i *      5, easing: "cubic-bezier(.2        .2,1)", fill: "backwa         });
+          if (firstBuild && !reduce) el.firstChild.animate([{ opacity: 0, transform: "scale(.82)" }, { opacity: 1, transform: "scale(1)" }],
+            { duration: 700, delay: 60 + i * 35, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" });
         }
-        firstBuild = fa        
+        firstBuild = false;
         draw(0);
         syncVideos();
       }
       function draw(t) {
         for (const o of tiles) {
-                    nst k = clamp((o.z + 300) / 340, 0, 1);
+          const k = clamp((o.z + 300) / 340, 0, 1);
           const ox = -px * (6 + k * 30), oy = -py * (4 + k * 20);
-          const dx = reduce       0 : Math.sin(t * .00        + o.ph) * 5, dy = reduce ?         Math.cos(t * .0003 + o.ph) * 4;
-          o.el        le.transform = `translate3d(${ o.x + ox + dx }px, ${ o.y + oy + dy }px, ${ o.z }px) rotateY(${ o.ry + px * 4 }deg) rotat        { o.rx - py * 3 }deg) rotateZ(${ o.eg)`;
+          const dx = reduce ? 0 : Math.sin(t * .00035 + o.ph) * 5, dy = reduce ? 0 : Math.cos(t * .0003 + o.ph) * 4;
+          o.el.style.transform = `translate3d(${o.x + ox + dx}px,${o.y + oy + dy}px,${o.z}px) rotateY(${o.ry + px * 4}deg) rotateX(${o.rx - py * 3}deg) rotateZ(${o.rz}deg)`;
         }
       }
       function tick(t) {
@@ -1502,15 +1508,15 @@
         if (app.dataset.view !== "index" || reduce || document.hidden || directory.open) return;
         px += (tx - px) * .06; py += (ty - py) * .06;
         draw(t);
-        rafId = requestAnimationFrame(tic      ;
-          }
-      indexView.addEventListener("pointermov        e => {
-        const r = fie        etBoundingClientRect();
-               = ((e.clientX - r.left) / r.width - .5) * 2; ty = ((e.clientY - r.top) / r.height - .5) * 2;
+        rafId = requestAnimationFrame(tick);
+      }
+      indexView.addEventListener("pointermove", e => {
+        const r = field.getBoundingClientRect();
+        tx = ((e.clientX - r.left) / r.width - .5) * 2; ty = ((e.clientY - r.top) / r.height - .5) * 2;
       });
 
       /* ===== project view: deck ===== */
-      let deck  = nu        cur = { pi: 0, si: 0 }, busy = false, lastTile = null, suppress = null;
+      let deck = null, cur = { pi: 0, si: 0 }, busy = false, lastTile = null, suppress = null;
 
       function mountDeck(pi, si) {
         const p = PROJECTS[pi], slides = slidesFor(p), el = document.createElement("div");
@@ -1529,13 +1535,6 @@
         const d = { el, panels, pi, slides, pos: si, target: si, sizes: [], centers: [], raf: 0 };
         layoutDeck(d); renderDeck(d);
         return d;
-                  function layoutDeck(d) {
-        const w = deckWrap.clientWidth, h         ckWrap.clientHeight;
-        const maxH = Math.min(h * .96, 620), maxW =         (w < 720 ? .84 : .6), gap = Ma        ax(24, w * .03);
-        d.sizes = SLIDES.map(s => { const a = s.vb[0] / s.vb[1]; let ph = maxH,      w = ph * a; if (pw > max       { pw = maxW; ph = pw / a; } return [pw, ph]; }      
-        d.centers = []; let       = 0;
-        d.sizes.forEach((        ) => { if (k) x += d.sizes[k - 1][0] / 2 + g         s[0] / 2; d.centers.push(x); });
-        d.panels.forEach((el, k         { const [pw, ph] = d.sizes[k]; el.style.width =          "px"; el.style.height = ph + "         el.style.marginLeft = -pw / 2 + "px"; el.style.marginTop = -ph / 2 + "px"; });
       }
       function pauseDeck(d) {
         if (!d) return;
@@ -1566,29 +1565,15 @@
       function renderDeck(d) {
         const c0 = centerAt(d, d.pos);
         d.panels.forEach((el, k) => {
-          const o = k - d.pos, ao = Math.a        );
-          const x = (d.centers[k] - c0)        86, z = -Math.min(ao, 3) * 170, ry = clamp(-o        0, -58, 58), sc = 1 - Math.min(ao, 3) * .05;
-          const o        ao < .01 ? 1 : clamp(1 - ao * .62, 0, 1);
-              el.style.transform = `transl          ${ x } px, 0, ${ z }px) rotateY(${ ry }deg) scale(${
-              sc                   el.style.op = op.toFixed(3);
-              l.style.visibility = op < .01 ? "hidden" : "";
-              yle.pointer        ts          > 1.6 ? "none" : "";
-            el.tabIndex = ao > 1.6 ? -1 : 0;
-          });
-        }
-        function kick(d) {
-          if (d.raf) r        n;
-          const step = () => {
-            const diff = d.target - d.pos;
-            if (reduce || Math.abs(diff) < .002) { po = d.target; d.raf = 0; renderD        d); return; }
-            d.pos += diff * .1        enderDeck(d); d.raf = requestAnimationFrame(step);
-          };
-          d.raf = requestAn          nFrame(step);
-        }
-        let ed = false;
-      fun          onPanelC(e                if (dragged) return;
-              nst k = +e.currentTarget.data        k;
-        if (k !== cur.si && deck && !busy) { cur.si = k;         .target = k; kick(deck); updateLabel(); announceSli() }
+          const o = k - d.pos, ao = Math.abs(o);
+          const x = (d.centers[k] - c0) * .86, z = -Math.min(ao, 3) * 170, ry = clamp(-o * 30, -58, 58), sc = 1 - Math.min(ao, 3) * .05;
+          const op = ao < .01 ? 1 : clamp(1 - ao * .62, 0, 1);
+          el.style.transform = `translate3d(${x}px,0,${z}px) rotateY(${ry}deg) scale(${sc})`;
+          el.style.opacity = op.toFixed(3);
+          el.style.visibility = op < .01 ? "hidden" : "";
+          el.style.pointerEvents = ao > 1.6 ? "none" : "";
+          el.tabIndex = ao > 1.6 ? -1 : 0;
+        });
       }
       function kick(d) {
         if (d.raf) return;
@@ -1612,7 +1597,7 @@
       function go(delta) {
         if (busy || !deck) return;
         const n = deck.slides.length, ns = cur.si + delta;
-          i f(n s >= 0 && ns < n) { cur.si = ns; deck.target = ns; kick(deck); updateLabel(); announ        ide(); return; }
+        if (ns >= 0 && ns < n) { cur.si = ns; deck.target = ns; kick(deck); updateLabel(); announceSlide(); return; }
         const dir = delta > 0 ? 1 : -1;
         const nextPi = (cur.pi + dir + PROJECTS.length) % PROJECTS.length;
         const nextLen = slidesFor(PROJECTS[nextPi]).length;
@@ -1620,7 +1605,7 @@
       }
       // drag / swipe
       let drag = null;
-      deckWr        ddEventListener("pointerdown", e => {
+      deckWrap.addEventListener("pointerdown", e => {
         if (!deck || busy || e.target.closest("video")) return;
         drag = { x: e.clientX, pos: deck.pos, id: e.pointerId, moved: false };
       });
@@ -1634,7 +1619,7 @@
       const endDrag = () => {
         if (!drag) return;
         const was = drag.moved; drag = null; deckWrap.classList.remove("drag");
-        (was && deck) {
+        if (was && deck) {
           const n = deck.slides.length;
           if (n === 1) {
             if (deck.pos > .28) go(1);
@@ -1650,14 +1635,14 @@
       };
       deckWrap.addEventListener("pointerup", endDrag);
       deckWrap.addEventListener("pointercancel", endDrag);
-      //        el / trackpad: one gesture = one step
+      // wheel / trackpad: one gesture = one step
       let wAcc = 0, wLock = 0, wT;
       projectView.addEventListener("wheel", e => {
-        const v = Math.abs(e.deltaX) > Math.abs          taY) ? e.deltaX : e.deltaY;
-      wAcc += v; clearTimeout(wT); wT = setTimeout(() => { wAcc = 0; }        0);
-      const now = perfor        e.now();
-      if (Math.abs(wAcc) > 50 && now > wLock) { go(wAcc > 0 ? 1 : -1); wLock = n          20; wAcc = 0; }
-    }, { passive: true });
+        const v = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        wAcc += v; clearTimeout(wT); wT = setTimeout(() => { wAcc = 0; }, 160);
+        const now = performance.now();
+        if (Math.abs(wAcc) > 50 && now > wLock) { go(wAcc > 0 ? 1 : -1); wLock = now + 520; wAcc = 0; }
+      }, { passive: true });
 
       /* ===== chrome (text, strip, accent) ===== */
       const thumbs = $("#thumbs");
@@ -1705,17 +1690,17 @@
         document.title = `${p.title} · Shine Ahuja`;
         announce(p.film ? `${p.title}, item ${pi + 1} of ${PROJECTS.length}. Film` : `${p.title}, item ${pi + 1} of ${PROJECTS.length}. ${sl[si].name}, image ${si + 1} of ${sl.length}`);
       }
-    function setHash(h) { suppress = h; if      location.hash.slice(1) !== h) location.hash = h; else suppress = null; }
+      function setHash(h) { suppress = h; if (location.hash.slice(1) !== h) location.hash = h; else suppress = null; }
 
-    /* =====      ransitions ===== */
-    const EASE = "cubic-bezier(        ,.2,1)";
-    function open        ect(pi, si, tile) {
-      if (busy) return; busy = true; lastTile = tile || null;
-      const tin = tile && tile.querySelector(".t-in"), t        tin && !reduce ? tin.ge        ndingClientRect() : null;
-      cur = {
-        pi, si                app.dataset.view = "project"; projectView.hidde        false; $("#navIndex").removeAttribute("aria-current");
+      /* ===== transitions ===== */
+      const EASE = "cubic-bezier(.7,0,.2,1)";
+      function openProject(pi, si, tile) {
+        if (busy) return; busy = true; lastTile = tile || null;
+        const tin = tile && tile.querySelector(".t-in"), tr = tin && !reduce ? tin.getBoundingClientRect() : null;
+        cur = { pi, si };
+        app.dataset.view = "project"; projectView.hidden = false; $("#navIndex").removeAttribute("aria-current");
         syncVideos();
-        deck       m      ntDeck(pi, si); setChrome(pi, si, se);
+        deck = mountDeck(pi, si); setChrome(pi, si, false);
         setHash(PROJECTS[pi].slug);
         document.querySelectorAll("#projectView .chrome").forEach(el => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(500), delay: D(tr ? 450 : 100), fill: "backwards" }));
         indexView.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(1.08)" }], { duration: D(tr ? 650 : 300), easing: "ease-in", fill: "forwards" })
@@ -1748,13 +1733,13 @@
           if (lastTile && lastTile.isConnected) lastTile.focus({ preventScroll: true });
         };
         setHash("index"); announce("Project index");
-           
+      }
       function switchProject(npi, nsi, dir) {
-        if (busy         deck || app.dataset.view !== "project") return; busy = true;
-        const old = deck; cur =        i: npi, si: nsi };
+        if (busy || !deck || app.dataset.view !== "project") return; busy = true;
+        const old = deck; cur = { pi: npi, si: nsi };
         pauseDeck(old);
         old.el.style.pointerEvents = "none";
-        deck = mountDeck(np        si); setChrome(npi, nsi, true); setHash(PROJECTS[npi].slug);
+        deck = mountDeck(npi, nsi); setChrome(npi, nsi, true); setHash(PROJECTS[npi].slug);
         const t = D(780);
         old.el.animate([{ transform: "translate3d(0,0,0) rotateY(0)", opacity: 1 }, { transform: `translate3d(${-dir * 38}%,0,-300px) rotateY(${dir * 40}deg)`, opacity: 0 }], { duration: t, easing: EASE, fill: "forwards" })
           .onfinish = () => { cancelAnimationFrame(old.raf); old.el.remove(); };
