@@ -233,6 +233,8 @@
       top: 0;
       display: block;
       will-change: transform;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
       pointer-events: auto;
     }
 
@@ -1572,6 +1574,9 @@
         const r = field.getBoundingClientRect();
         tx = ((e.clientX - r.left) / r.width - .5) * 2; ty = ((e.clientY - r.top) / r.height - .5) * 2;
       });
+      const resetFieldTilt = e => { if (e.pointerType === "touch") { tx = 0; ty = 0; } };
+      indexView.addEventListener("pointerup", resetFieldTilt);
+      indexView.addEventListener("pointercancel", resetFieldTilt);
 
       /* ===== project view: deck ===== */
       let deck = null, cur = { pi: 0, si: 0 }, busy = false, lastTile = null, suppress = null;
@@ -1715,7 +1720,9 @@
           last = now;
           const diff = d.target - d.pos;
           if (reduce || Math.abs(diff) < .002) { d.pos = d.target; d.raf = 0; renderDeck(d); return; }
-          const k = 1 - Math.pow(1 - .18, dt / 16.667);
+          const mobile = deckWrap.clientWidth < 720;
+          const base = mobile ? .22 : .18;
+          const k = 1 - Math.pow(1 - base, dt / 16.667);
           d.pos += diff * k; renderDeck(d); d.raf = requestAnimationFrame(step);
         };
         d.raf = requestAnimationFrame(step);
@@ -1742,22 +1749,30 @@
       // drag / swipe
       let drag = null;
       deckWrap.addEventListener("pointerdown", e => {
-        if (!deck || busy || e.target.closest("video")) return;
+        if (!deck || busy || isVideoControlsHit(e)) return;
         if (deck.raf) { cancelAnimationFrame(deck.raf); deck.raf = 0; }
-        drag = { x: e.clientX, lx: e.clientX, lt: performance.now(), vx: 0, pos: deck.pos, id: e.pointerId, moved: false };
+        drag = { x: e.clientX, y: e.clientY, lx: e.clientX, lt: performance.now(), vx: 0, pos: deck.pos, id: e.pointerId, moved: false, locked: false };
       });
       deckWrap.addEventListener("pointermove", e => {
         if (!drag || !deck) return;
-        const dx = e.clientX - drag.x;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         const now = performance.now(), dt = Math.max(1, now - drag.lt);
-        drag.vx = (e.clientX - drag.lx) / dt;
+        const instV = (e.clientX - drag.lx) / dt;
+        drag.vx = drag.moved ? drag.vx * .65 + instV * .35 : instV;
         drag.lx = e.clientX; drag.lt = now;
         const n = deck.slides.length;
-        if (!drag.moved && Math.abs(dx) > 7) { drag.moved = true; dragged = true; deckWrap.classList.add("drag"); try { deckWrap.setPointerCapture(drag.id); } catch (_) { } }
+        if (!drag.moved) {
+          if (Math.abs(dy) > 9 && Math.abs(dy) > Math.abs(dx) * 1.1) { drag.locked = true; return; }
+          if (drag.locked) return;
+          if (Math.abs(dx) > 7) { drag.moved = true; dragged = true; deckWrap.classList.add("drag"); try { deckWrap.setPointerCapture(drag.id); } catch (_) { } }
+        }
         if (drag.moved) {
           const mobile = deckWrap.clientWidth < 720;
           const step = Math.max(mobile ? deckWrap.clientWidth * .72 : 240, (deck.centers[1] || 500) * (mobile ? .92 : .86));
-          deck.pos = clamp(drag.pos - dx / step, -.45, n - .55);
+          let raw = drag.pos - dx / step;
+          if (raw < 0) raw = -Math.pow(-raw, .72) * .62;
+          else if (raw > n - 1) raw = (n - 1) + Math.pow(raw - (n - 1), .72) * .62;
+          deck.pos = clamp(raw, -.45, n - .55);
           deck.target = deck.pos;
           renderDeck(deck);
         }
@@ -1860,21 +1875,22 @@
         syncVideos();
         deck = mountDeck(pi, si); setChrome(pi, si, false);
         setHash(PROJECTS[pi].slug);
-        document.querySelectorAll("#projectView .chrome").forEach(el => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(500), delay: D(tr ? 450 : 100), fill: "backwards" }));
-        indexView.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(1.08)" }], { duration: D(tr ? 650 : 300), easing: "ease-in", fill: "forwards" })
+        const mob = innerWidth < 720;
+        document.querySelectorAll("#projectView .chrome").forEach(el => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(mob ? 380 : 500), delay: D(tr ? (mob ? 280 : 450) : 80), fill: "backwards" }));
+        indexView.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: `scale(${mob ? 1.04 : 1.08})` }], { duration: D(tr ? (mob ? 420 : 650) : 280), easing: "ease-in", fill: "forwards" })
           .onfinish = () => { indexView.hidden = true; indexView.getAnimations().forEach(a => a.cancel()); };
         const hero = deck.panels[si];
         if (tr) {
           const pr = hero.getBoundingClientRect(); hero.style.visibility = "hidden";
-          deck.panels.forEach(el => { if (el !== hero) el.animate([{ opacity: 0 }, { opacity: +el.style.opacity || 0 }], { duration: D(600), delay: D(500), fill: "backwards" }); });
+          deck.panels.forEach(el => { if (el !== hero) el.animate([{ opacity: 0 }, { opacity: +el.style.opacity || 0 }], { duration: D(mob ? 420 : 600), delay: D(mob ? 300 : 500), fill: "backwards" }); });
           const fly = document.createElement("div"); fly.className = "fly";
           Object.assign(fly.style, { left: pr.left + "px", top: pr.top + "px", width: pr.width + "px", height: pr.height + "px" });
           fly.innerHTML = PROJECTS[pi].film ? `<img class="preview" style="object-fit:contain;background:#000" alt="" src="${PROJECTS[pi].poster}">` : art(PROJECTS[pi], si, true);
           document.body.appendChild(fly);
-          fly.animate([{ transform: `translate(${tr.left - pr.left}px,${tr.top - pr.top}px) scale(${tr.width / pr.width},${tr.height / pr.height})` }, { transform: "none" }], { duration: D(850), easing: EASE })
+          fly.animate([{ transform: `translate(${tr.left - pr.left}px,${tr.top - pr.top}px) scale(${tr.width / pr.width},${tr.height / pr.height})` }, { transform: "none" }], { duration: D(mob ? 560 : 850), easing: EASE })
             .onfinish = () => { fly.remove(); hero.style.visibility = ""; busy = false; playDeckVideo(deck); $("#pTitle").focus({ preventScroll: true }); };
         } else {
-          hero.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(400) }).onfinish = () => { busy = false; playDeckVideo(deck); };
+          hero.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D(mob ? 300 : 400) }).onfinish = () => { busy = false; playDeckVideo(deck); };
         }
       }
       function closeProject() {
@@ -1883,8 +1899,9 @@
         app.dataset.view = "index"; indexView.hidden = false;
         syncVideos(); ensureTick();
         document.title = "Shine Ahuja";
-        indexView.animate([{ opacity: 0, transform: "scale(.94)" }, { opacity: 1, transform: "scale(1)" }], { duration: D(750), easing: "cubic-bezier(.2,.7,.2,1)" });
-        projectView.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D(350), fill: "forwards" }).onfinish = () => {
+        const mob = innerWidth < 720;
+        indexView.animate([{ opacity: 0, transform: `scale(${mob ? .96 : .94})` }, { opacity: 1, transform: "scale(1)" }], { duration: D(mob ? 480 : 750), easing: "cubic-bezier(.22,1,.36,1)" });
+        projectView.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D(mob ? 260 : 350), fill: "forwards" }).onfinish = () => {
           projectView.hidden = true; projectView.getAnimations().forEach(a => a.cancel());
           if (deck) { cancelAnimationFrame(deck.raf); deck.el.remove(); deck = null; }
           busy = false;
@@ -1903,10 +1920,10 @@
         deck.el.style.zIndex = "2";
         setChrome(npi, nsi, true); setHash(PROJECTS[npi].slug);
         const mobile = deckWrap.clientWidth < 720;
-        const t = D(mobile ? 460 : 780);
-        const ease = mobile ? "cubic-bezier(.22,.72,.2,1)" : EASE;
-        const outTf = mobile ? `translate3d(${-dir * 72}%,0,0) scale(.94)` : `translate3d(${-dir * 38}%,0,-300px) rotateY(${dir * 40}deg)`;
-        const inTf = mobile ? `translate3d(${dir * 72}%,0,0) scale(.94)` : `translate3d(${dir * 38}%,0,-300px) rotateY(${-dir * 40}deg)`;
+        const t = D(mobile ? 380 : 780);
+        const ease = mobile ? "cubic-bezier(.22,1,.36,1)" : EASE;
+        const outTf = mobile ? `translate3d(${-dir * 55}%,0,0) scale(.96)` : `translate3d(${-dir * 38}%,0,-300px) rotateY(${dir * 40}deg)`;
+        const inTf = mobile ? `translate3d(${dir * 55}%,0,0) scale(.96)` : `translate3d(${dir * 38}%,0,-300px) rotateY(${-dir * 40}deg)`;
         old.el.animate([{ transform: "translate3d(0,0,0) scale(1)", opacity: 1 }, { transform: outTf, opacity: 0 }], { duration: t, easing: ease, fill: "forwards" })
           .onfinish = () => { old.el.remove(); };
         deck.el.animate([{ transform: inTf, opacity: 0 }, { transform: "translate3d(0,0,0) scale(1)", opacity: 1 }], { duration: t, easing: ease })
